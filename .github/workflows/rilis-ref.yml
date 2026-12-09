@@ -1,0 +1,29 @@
+name: rilis-ref
+on:
+  push:
+    paths:
+      - '.github/rilis-ref.txt'
+permissions:
+  contents: write
+jobs:
+  rilis:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Unduh APK dari CDN
+        run: |
+          curl -fsSL -o AndiKoreOffice-v89-Ref.apk "https://aka.doubaocdn.com/s/vazbbhJVdT"
+          echo "a81dc983142b402ad3b0a9fb48b845069430182f7b3f8b0ff0bab45655fc2c52  AndiKoreOffice-v89-Ref.apk" | sha256sum -c -
+          ls -lh AndiKoreOffice-v89-Ref.apk
+      - name: Buat GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v89-ref "AndiKoreOffice-v89-Ref.apk#AndyKoreOffice-v89-Ref.apk" \
+            --title "Andi Kore Office v89 + ZenRef" \
+            --notes "APK v89 asli + satu aplikasi tambahan: ZenRef (manajer referensi).
+
+- Berkas lain tidak diubah: shell.js, keenam editor, dan integrity guard tetap utuh.
+- Menu: tombol menu (tiga garis) lalu pilih **Referensi**.
+- Ditandatangani dengan keystore yang sama seperti build sebelumnya (uninstall versi lama bila perlu).
+
+Batasan: impor DOI/ISBN butuh internet; ekspor daftar pustaka gaya CSL belum jalan di mode file://."
