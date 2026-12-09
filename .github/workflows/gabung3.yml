@@ -1,0 +1,37 @@
+name: gabung3
+on:
+  push:
+    paths:
+      - '.github/posel_merge3.txt'
+permissions:
+  contents: write
+jobs:
+  gabung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gabungkan
+        run: |
+          set -ex
+          mkdir -p zenoffice
+          for f in $(git ls-tree --name-only HEAD); do
+            case "$f" in
+              .github|zenoffice) continue ;;
+            esac
+            git mv "$f" "zenoffice/$f"
+          done
+          git checkout 7b9bfdc7218c13996a58fe8477a2e7eb7f9068df -- README.md .gitignore releases src-docs src
+          printf '\n---\n\n## Tambahan: ZenOffice (aplikasi web)\n\nFolder [`zenoffice/`](zenoffice/) berisi **ZenOffice-v2** (React + Vite) yang ditambahkan ke repo ini:\nWord Processor, Spreadsheet, Presentation, PDF Reader, ZenRef, ZenMark — tersedia dalam 14 bahasa.\n\nMenjalankan:\n\n```\ncd zenoffice\nnpm ci\nnpm run dev      # http://127.0.0.1:5173\nnpm run build    # hasil produksi di zenoffice/html\n```\n\nDeploy memakai `zenoffice/Dockerfile` dan `zenoffice/nginx.conf`.\n\nCatatan: kedua aplikasi tidak berbagi kode. APK Android v89 tetap di `releases/android/`,\nsedangkan ZenOffice berdiri sendiri di dalam folder `zenoffice/`.\n' >> README.md
+          git rm -q --ignore-unmatch .github/posel_merge.txt .github/posel_merge2.txt .github/posel_merge3.txt .github/diag.txt .github/workflows/diag.yml .github/workflows/gabung.yml DIAG-MARKER.txt
+          git add -A
+          git config user.name tulus-kn
+          git config user.email robitianzo@gmail.com
+          git commit -m "Gabungkan: Andi Kore Office v89 tetap di root, ZenOffice ditambahkan di zenoffice/"
+          git push
+      - name: Cek
+        run: |
+          ls -l releases/android/*.apk
+          ls zenoffice | head -20
