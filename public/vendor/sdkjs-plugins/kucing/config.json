@@ -1,0 +1,22 @@
+{
+  "name": "Kucing",
+  "guid": "asc.{3E9B2D7A-5C14-4F68-9A0D-7B6E1C8F2A53}",
+  "version": "2.0.0",
+  "variations": [
+    {
+      "description": "Kucing 3D beranimasi untuk menghibur",
+      "url": "index.html",
+      "type": "panel",
+      "icons": ["icon.png", "icon@2x.png"],
+      "EditorsSupport": ["word", "cell", "slide"],
+      "isVisual": true,
+      "isModal": false,
+      "isInsideMode": true,
+      "isSystem": false,
+      "initDataType": "none",
+      "initData": "",
+      "events": ["onTargetPositionChanged"],
+      "buttons": []
+    }
+  ]
+}

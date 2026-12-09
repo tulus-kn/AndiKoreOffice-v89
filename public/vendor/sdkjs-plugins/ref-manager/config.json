@@ -1,0 +1,29 @@
+{
+  "name": "ZenRef",
+  "nameLocale": {
+    "id": "ZenRef"
+  },
+  "guid": "asc.{1FAE627B-FE19-44AA-827F-71FCC856D89A}",
+  "version": "0.1.0",
+  "variations": [
+    {
+      "description": "Footnote citations (offline)",
+      "url": "index.html",
+      "type": "panel",
+      "icons": [
+        "icon.png",
+        "icon@2x.png"
+      ],
+      "EditorsSupport": [
+        "word"
+      ],
+      "isVisual": true,
+      "isModal": false,
+      "isInsideMode": true,
+      "isSystem": false,
+      "initDataType": "none",
+      "initData": "",
+      "buttons": []
+    }
+  ]
+}

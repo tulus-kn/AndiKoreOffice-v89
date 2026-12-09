@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>References</title>
+<style>
+/* REFP2 */
+:root{--bg:#fff;--fg:#1f2328;--mu:#6b7280;--bd:#d5d8dd;--ac:#3559d8}
+html.dk{--bg:#2c2c2c;--fg:#e6e6e6;--mu:#9a9a9a;--bd:#4a4a4a;--ac:#4a9eff}
+/* REF5d-scroll */html{height:100%;overflow:hidden}body{height:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:40px!important}
+body{margin:0;padding:10px;background:var(--bg);color:var(--fg);font:13px/1.4 sans-serif}
+label{display:block;margin:8px 0 3px;color:var(--mu);font-size:12px}
+input,select{box-sizing:border-box;width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--fg);font:inherit}
+select option{color:#1f2328}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--fg);font:inherit;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+#msg{margin-top:10px;color:var(--mu);min-height:1.4em}
+pre{white-space:pre-wrap;word-break:break-word;font:11px/1.4 monospace;margin:8px 0 0}
+/* REF7 */
+.lib{margin-top:6px;max-height:150px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px}
+.lib:empty{display:none}
+.lib .li{padding:6px 8px;border-bottom:1px solid var(--bd);cursor:pointer}
+.lib .li:last-child{border-bottom:0}
+.lib .li b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib .li span{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib .li.on{background:var(--ac);color:#fff}
+.lib .li.on span{color:#fff;opacity:.85}
+/* REF9c */
+.dd{position:relative}
+.dd .lib,.dd .ddp{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:50;background:var(--bg,Canvas);color:inherit;border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-height:220px;overflow-y:auto;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px) scale(.98);transform-origin:top center;transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
+.dd.up .lib,.dd.up .ddp{top:auto;bottom:100%;margin-top:0;margin-bottom:4px;transform:translateY(6px) scale(.98);transform-origin:bottom center}
+.dd.open .lib,.dd.open .ddp{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .16s ease,transform .16s ease}
+.dd .lib:empty{display:none}
+.dd select.nat{display:none}
+.ddb{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:9px 34px 9px 10px;text-align:left;font:inherit;color:inherit;background:transparent;border:1px solid var(--bd);border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;cursor:pointer}
+.dd.sel{position:relative}
+.dd.sel::after{content:"";position:absolute;right:14px;top:calc(50% + 3px);width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none;transition:transform .16s ease;opacity:.6}
+.dd.sel.open::after{transform:translateY(-30%) rotate(225deg)}
+.dd.sel .ddp{margin-top:4px}
+.ddp .li{padding:9px 10px;border-bottom:1px solid var(--bd);cursor:pointer}
+.ddp .li:last-child{border-bottom:0}
+.ddp .li:active{background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.ddp .li.on{background:var(--ac);color:#fff}
+</style>
+<script src="plugins.js"></script><script src="citeproc.browser.js"></script><script src="refmap.js"></script><script src="code.js"></script>
+<style>
+/* REF11-7c: gaya mengikuti panel ONLYOFFICE (ukuran dari hasil ukur Eruda, warna dari tema plugin) */
+:root,html.dk{--zr-font:"Segoe UI",Arial,Helvetica,"Helvetica Neue",sans-serif;--bg:var(--background-normal,#fff);--fg:var(--text-normal,#1f2328);--mu:var(--text-secondary,#6b7280);--bd:var(--border-regular-control,#d5d8dd);--ac:var(--background-accent-button,#1f70e5)}
+body{font:12px/1.4 var(--zr-font)}
+label{color:var(--fg);font-size:12px}
+input,select{height:24px;padding:1px 3px;border:var(--zr-bw,1px) solid var(--bd);border-radius:4px;background:var(--bg);color:var(--fg);font:12px var(--zr-font)}
+input:focus,select:focus{outline:0;box-shadow:0 0 0 1px #4a87e7}
+button{height:24px;padding-top:1px;padding-bottom:1px;border:var(--zr-bw,1px) solid var(--bd);border-radius:4px;background:var(--bg);color:var(--fg);font:12px var(--zr-font)}
+button:hover{background:var(--highlight-button-hover,#eef0f3)}
+button:active{background:var(--highlight-button-pressed,#e1e5ea)}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--text-inverse,#fff)}
+button.p:hover{background:var(--highlight-accent-button-hover,#375478);border-color:var(--highlight-accent-button-hover,#375478)}
+button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border-color:var(--highlight-accent-button-pressed,#293f59)}
+.ddb{height:24px;padding:1px 16px 1px 3px;border:var(--zr-bw,1px) solid var(--bd);border-radius:4px;background:var(--bg);font:12px var(--zr-font)}
+.dd.sel::after{right:5px}
+.dd .lib,.dd .ddp{padding:5px 0;border:var(--zr-bw,1px) solid var(--bd);border-radius:12px;box-shadow:rgba(0,0,0,.176) 0 6px 12px 0;font:12px var(--zr-font)}
+.lib .li,.ddp .li{padding:5px 20px;border-bottom:0;line-height:16px}
+.lib .li:not(.on):hover,.ddp .li:not(.on):hover{background:var(--highlight-button-hover,#eef0f3)}
+.lib .li.on,.ddp .li.on{color:var(--text-inverse,#fff)}
+</style>
+<style>
+/* REF11-7d: animasi dropdown dan panah mengikuti editor (tertutup: opacity 0, scale .8, origin 0 0, transisi .2s ease; hasil ukur Eruda) */
+.dd .lib,.dd .ddp{transform:scale(.8);transform-origin:0 0;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.dd.up .lib,.dd.up .ddp{transform:scale(.8);transform-origin:0 100%}
+.dd.open .lib,.dd.open .ddp{transform:none;transition:opacity .2s ease,transform .2s ease}
+.dd.sel::after{content:"";right:5px;top:50%;width:6px;height:4px;margin-top:-2px;border:0;background:currentColor;opacity:.6;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4'%3E%3Cpath d='M.6.9L3 3.1 5.4.9' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4'%3E%3Cpath d='M.6.9L3 3.1 5.4.9' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center/contain no-repeat;transform:none;transition:transform .2s ease}
+.dd.sel.open::after{transform:rotate(180deg)}
+</style>
+<style>
+/* ZREF-PICK: kotak centang di daftar library */
+.lib .li.zr-ck{position:relative;padding-left:32px;transition:background-color .2s ease,color .2s ease}
+.lib .li.zr-ck::before{content:"";position:absolute;left:10px;top:50%;width:12px;height:12px;margin-top:-7px;border:1px solid var(--bd);border-radius:3px;background:var(--bg)}
+.lib .li.zr-ck::after{content:"";position:absolute;left:15px;top:50%;width:3px;height:7px;margin-top:-6px;border:solid var(--ac);border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .2s ease}
+.lib .li.zr-ck.on::after{transform:rotate(45deg) scale(1)}
+[dir="rtl"] .lib .li.zr-ck{padding-left:20px;padding-right:32px}
+[dir="rtl"] .lib .li.zr-ck::before{left:auto;right:10px}
+[dir="rtl"] .lib .li.zr-ck::after{left:auto;right:15px}
+</style>
+<style>
+/* ZREF-EXP: daftar tetap tampil, item bisa dibuka */
+.dd #lib{position:static;opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:none;max-height:360px;overflow-y:auto;margin-top:6px;padding:4px;border-radius:8px;box-shadow:none}
+.dd #lib:empty{display:none}
+#lib .li{position:relative;display:flex;flex-direction:column;margin-bottom:4px;padding:6px 0;padding-inline-start:34px;padding-inline-end:32px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:inherit}
+#lib .li:last-child{margin-bottom:0;border-bottom:1px solid var(--bd)}
+#lib .li.on{border-color:var(--ac);background:transparent;color:inherit}
+#lib .li span{order:-1;color:var(--fg);opacity:1}
+#lib .li b{font-weight:400;color:var(--mu)}
+#lib .li.zr-ck::before,#lib .li.zr-ck::after{top:20px;left:auto;right:auto;inset-inline-start:10px}
+#lib .li.zr-ck::after{inset-inline-start:15px}
+#lib .li.zr-ck.on::before{background:var(--ac);border-color:var(--ac)}
+#lib .li.zr-ck.on::after{border-color:var(--text-inverse,#fff)}
+#lib .zx-tg{position:absolute;top:6px;inset-inline-end:4px;width:26px;height:28px;padding:0;border:0;background:transparent}
+#lib .zx-tg::before{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
+#lib .li.zx-open .zx-tg::before{transform:translateY(1px) rotate(225deg)}
+#lib .zx-wrap,#lib .zx-menu{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .2s ease,opacity .2s ease,visibility 0s linear .2s}
+#lib .li.zx-open .zx-wrap,#lib .zx-dd.open .zx-menu{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .2s ease,opacity .2s ease}
+#lib .zx-wrap{margin-inline-start:-26px;margin-inline-end:-24px}
+#lib .zx-in,#lib .zx-list{min-height:0;overflow:hidden}
+#lib .zx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:start;padding:8px 0 2px;cursor:default}
+#lib .zx-i,#lib .zx-btn{box-sizing:border-box;width:100%;min-width:0;height:28px;padding:2px 6px}
+#lib .zx-btn{text-align:start}
+#lib .zx-list{overflow-y:auto;max-height:130px;margin-top:3px;border:1px solid var(--bd);border-radius:6px}
+#lib .zx-op{padding:6px 10px;cursor:pointer}
+#lib .zx-op.on{background:var(--ac);color:var(--text-inverse,#fff)}
+#lib .zx-om{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:4px 0;cursor:pointer}
+#lib .zx-om::before{content:"";width:12px;height:12px;border:1px solid var(--bd);border-radius:3px;box-shadow:inset 0 0 0 2px var(--bg);transition:background-color .2s ease}
+#lib .zx-om.on::before{background:var(--ac);border-color:var(--ac)}
+</style>
+<style>
+/* ZREF-RAPI */
+#lib .li b:has(+ span:empty){line-height:32px;color:var(--fg)}
+#lib .zx-wrap{margin-inline-start:-24px;margin-inline-end:-22px}
+#lib .zx-btn{position:relative;padding-inline-end:22px}
+#lib .zx-btn::after{content:"";position:absolute;inset-inline-end:9px;top:9px;width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .2s ease}
+#lib .zx-dd.open .zx-btn::after{transform:translateY(3px) rotate(225deg)}
+</style>
+<style>
+/* ZREF-GEAR */
+#lib .zx-wrap{margin-inline-start:-26px;margin-inline-end:-24px}
+#lib .zx-grid{padding:8px 2px 2px}
+.zr-pg{transition:opacity .18s ease,transform .18s ease}
+.zr-pg.zr-out{opacity:0;transform:translateX(12px)}
+.zr-hide{display:none!important}
+#ins{flex:1}
+#zr-gear{width:28px;padding:0;display:flex;align-items:center;justify-content:center}
+#zr-done{width:100%;margin-top:14px}
+</style>
+<style>
+/* ZREF-PREF */
+.zr-opt{display:flex;align-items:flex-start;gap:8px;margin-top:12px;cursor:pointer}
+.zr-opt::before{content:"";flex:none;width:12px;height:12px;margin-top:1px;border:1px solid var(--bd);border-radius:3px;box-shadow:inset 0 0 0 2px var(--bg);transition:background-color .2s ease}
+.zr-opt.on::before{background:var(--ac);border-color:var(--ac)}
+#zr-prev{margin-top:14px;padding:8px;max-height:170px;overflow-y:auto;border:1px solid var(--bd);border-radius:6px;transition:opacity .2s ease}
+#zr-prev.wait{opacity:.35}
+#zr-prev p{margin:6px 0 0;word-break:break-word}
+#zr-cancel{width:100%;margin-top:6px}
+</style>
+<style>
+/* ZREF-MAN */
+#zm-tg{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;text-align:start}
+#zm-tg::after{content:"";width:5px;height:5px;margin-inline-end:4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
+#zm-tg.open::after{transform:translateY(1px) rotate(225deg)}
+.zm-wrap{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .2s ease,opacity .2s ease,visibility 0s linear .2s}
+.zm-wrap.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .2s ease,opacity .2s ease}
+.zm-in{min-height:0;overflow:hidden;padding:0 2px}
+</style>
+<style>
+/* ZREF-TRAY */
+.zf-box{position:relative}
+.zf-box #lib_q{box-sizing:border-box;width:100%;padding-inline-end:34px}
+#zf-btn{position:absolute;top:0;inset-inline-end:0;z-index:2;width:32px;min-width:0;padding:0;border:0;background:transparent;color:var(--mu);display:flex;align-items:center;justify-content:center;transition:color .2s ease}
+#zf-btn.on{color:var(--ac)}
+#zf-menu{position:absolute;inset-inline-end:0;z-index:30;min-width:190px;max-width:260px;max-height:240px;overflow-y:auto;padding:4px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
+#zf-menu.open{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .18s ease}
+.zf-op{padding:7px 10px;border-radius:5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zf-op.on{background:var(--ac);color:var(--text-inverse,#fff)}
+.zf-h{padding:6px 10px 2px;font-size:11px;color:var(--mu)}
+#zt-tray{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .2s ease,opacity .2s ease,visibility 0s linear .2s}
+#zt-tray.show{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .2s ease,opacity .2s ease}
+.zt-in{min-height:0;overflow:hidden}
+#zt-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:84px;overflow-y:auto;margin-top:8px}
+.zt-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px;padding-inline-start:8px;border:1px solid var(--bd);border-radius:12px}
+.zt-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.zt-x{display:flex;align-items:center;justify-content:center;width:18px;min-width:0;height:18px;padding:0;border:0;background:transparent;color:inherit}
+.zt-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+#zt-can{min-width:0;padding:0;border:0;background:transparent;text-decoration:underline;color:var(--mu)}
+</style>
+<style>
+/* ZREF-DD */
+.zf-op{position:relative}
+.zf-op.zf-par{padding-inline-end:34px}
+.zf-ch{position:absolute;top:0;bottom:0;inset-inline-end:2px;width:30px;display:flex;align-items:center;justify-content:center}
+.zf-ch::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
+.zf-ch.open::before{transform:translateY(1px) rotate(225deg)}
+.zf-op.zf-new{animation:zfin .18s ease both}
+.zf-op.zf-out{opacity:0;transform:translateY(-4px);transition:opacity .15s ease,transform .15s ease}
+@keyframes zfin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style>
+<style>
+/* ZREF-DD2 */
+.zf-box #lib_q{width:calc(100% - 40px);padding-inline-end:6px}
+#zf-btn{width:34px;box-sizing:border-box;border:1px solid var(--bd);border-radius:6px;background:transparent}
+.zf-sub{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .24s ease,opacity .2s ease,visibility 0s linear .24s}
+.zf-sub.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .24s ease,opacity .2s ease}
+.zf-in{min-height:0;overflow:hidden}
+</style>
+<style>
+/* ZREF-ANIM */
+#lib.zf-leave,.dd #lib.zf-leave{opacity:0;transform:translateY(-6px);transition:opacity .17s ease,transform .17s ease}
+.dd #lib.zf-enter .li,#lib.zf-enter .li{animation:zfli .26s ease both}
+@keyframes zfli{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+<style>
+/* ZREF-SLIDE */
+#zf-btn,#zf-btn:hover,#zf-btn:active,#zf-btn:focus{border:0;border-radius:0;background:transparent;box-shadow:none;outline:none}
+</style>
+<style>
+/* ZREF-EMPTY */
+.dd #lib.zf-keep:empty{display:block}
+</style>
+<style>
+/* ZREF-POP: menu filter memakai kelas dd/ddp/li milik dropdown Style */
+.zf-dd{position:absolute;top:0;inset-inline-end:0;width:34px}
+.zf-dd .ddp{left:auto;right:0;width:230px;max-width:calc(100vw - 24px);transform-origin:100% 0;overflow-y:auto}
+.zf-dd .ddp[dir="rtl"]{left:0;right:auto;transform-origin:0 0}
+.dd.up.zf-dd .ddp{transform-origin:100% 100%}
+.zr-fi{position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zr-fi.zf-par{padding-inline-end:34px}
+.zf-pop .zf-h{padding:6px 20px 2px}
+</style>
+<style>
+/* ZREF-LOC: daftar Page mengambang, gaya dd/ddp/li */
+.dd.zx-float{position:fixed;z-index:100;margin:0;pointer-events:none}
+.zx-float .ddp{overflow-y:auto}
+</style>
+</head>
+<body>
+<input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
+<label id="l_a" for="a"></label><input id="a" autocomplete="off">
+<label id="l_t" for="t"></label><input id="t" autocomplete="off">
+<label id="l_y" for="y"></label><input id="y" inputmode="numeric" autocomplete="off">
+<label id="l_p" for="p"></label><input id="p" autocomplete="off">
+<label for="st_q">Style</label><input id="st_q" placeholder="APA, Chicago, MLA, ..." autocomplete="off"><select id="st" style="margin-top:6px"></select>
+<label id="l_c" for="c"></label><select id="c"><option value="en-US">English (en-US)</option><option value="id-ID">Indonesia (id-ID)</option></select>
+<div class="row"><button type="button" class="p" id="ins"></button></div>
+<div class="row"><button type="button" id="scan"></button><button type="button" id="ref"></button><button type="button" id="bib"></button><button type="button" id="res"></button><!-- REF11-7e --></div>
+<div id="msg"></div>
+<pre id="out"></pre>
+
+<script>
+/* ZREF-GEAR */
+(function () {
+  var T = {
+    en: ["Configure how citations are formatted in your document.", "Done", "Citation settings"],
+    id: ["Atur format sitasi di dokumen.", "Selesai", "Pengaturan sitasi"],
+    zh: ["设置文档中引文的格式。", "完成", "引文设置"],
+    "zh-TW": ["設定文件中引文的格式。", "完成", "引文設定"],
+    ms: ["Tetapkan format petikan dalam dokumen.", "Selesai", "Tetapan petikan"],
+    ar: ["حدّد تنسيق الاستشهادات في المستند.", "تم", "إعدادات الاستشهاد"],
+    es: ["Configure el formato de las citas del documento.", "Listo", "Ajustes de citas"],
+    fr: ["Configurez le format des citations du document.", "Terminé", "Réglages des citations"],
+    de: ["Legen Sie das Format der Zitate im Dokument fest.", "Fertig", "Zitateinstellungen"],
+    pt: ["Configure o formato das citações no documento.", "Concluído", "Configurações de citação"],
+    ru: ["Настройте формат цитат в документе.", "Готово", "Настройки цитирования"],
+    ja: ["文書内の引用の書式を設定します。", "完了", "引用の設定"],
+    ko: ["문서의 인용 서식을 설정합니다.", "완료", "인용 설정"],
+    tr: ["Belgedeki atıfların biçimini ayarlayın.", "Bitti", "Atıf ayarları"]
+  };
+  function lang() {
+    var v = "en";
+    try { v = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+    if (/^zh.*(tw|hk|hant)/i.test(v)) return "zh-TW";
+    v = v.slice(0, 2).toLowerCase();
+    return T[v] ? v : "en";
+  }
+  function node(tag, cls) { var n = document.createElement(tag); n.className = cls || ""; return n; }
+  var ins = document.getElementById("ins"), msg = document.getElementById("msg");
+  var st = document.querySelector('label[for="st_q"]');
+  if (!ins || !msg || !st) return;
+  var row = ins.parentNode, main = node("div", "zr-pg"), set = node("div", "zr-pg zr-out zr-hide");
+  var info = node("div"), done = node("button", "p"), gear = node("button");
+  done.type = "button"; done.id = "zr-done";
+  gear.type = "button"; gear.id = "zr-gear";
+  gear.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>';
+  set.appendChild(info);
+  while (st.nextSibling && st.nextSibling !== row) set.appendChild(st.nextSibling);
+  set.insertBefore(st, info.nextSibling);
+  set.appendChild(done);
+  row.appendChild(gear);
+  while (document.body.firstChild && document.body.firstChild !== msg) main.appendChild(document.body.firstChild);
+  document.body.insertBefore(main, msg);
+  document.body.insertBefore(set, msg);
+  var busy = false;
+  function swap(from, to) {
+    if (busy) return;
+    busy = true;
+    from.classList.add("zr-out");
+    setTimeout(function () {
+      from.classList.add("zr-hide");
+      to.classList.remove("zr-hide");
+      document.body.scrollTop = 0;
+      void to.offsetWidth;
+      to.classList.remove("zr-out");
+      busy = false;
+    }, 180);
+  }
+  gear.onclick = function () {
+    var l = lang();
+    info.textContent = T[l][0]; done.textContent = T[l][1];
+    set.dir = l === "ar" ? "rtl" : "ltr";
+    swap(main, set);
+  };
+  gear.title = T[lang()][2];
+  done.onclick = function () { swap(set, main); };
+})();
+</script>
+<script>
+/* ZREF-PREF */
+(function () {
+  var T = {
+    en: ["Cancel", "Update other citations when inserting a new one", "Update the bibliography when inserting a citation", "Bibliography preview", "Citation preview"],
+    id: ["Batal", "Perbarui sitasi lain saat menyisipkan yang baru", "Perbarui daftar pustaka saat menyisipkan sitasi", "Pratinjau daftar pustaka", "Pratinjau sitasi"],
+    zh: ["取消", "插入新引文时更新其他引文", "插入引文时更新参考文献表", "参考文献预览", "引文预览"],
+    "zh-TW": ["取消", "插入新引文時更新其他引文", "插入引文時更新參考文獻表", "參考文獻預覽", "引文預覽"],
+    ms: ["Batal", "Kemas kini petikan lain apabila menyisipkan yang baharu", "Kemas kini bibliografi apabila menyisipkan petikan", "Pratonton bibliografi", "Pratonton petikan"],
+    ar: ["إلغاء", "تحديث الاستشهادات الأخرى عند إدراج استشهاد جديد", "تحديث قائمة المراجع عند إدراج استشهاد", "معاينة قائمة المراجع", "معاينة الاستشهاد"],
+    es: ["Cancelar", "Actualizar las demás citas al insertar una nueva", "Actualizar la bibliografía al insertar una cita", "Vista previa de la bibliografía", "Vista previa de la cita"],
+    fr: ["Annuler", "Mettre à jour les autres citations lors d’une insertion", "Mettre à jour la bibliographie lors d’une insertion", "Aperçu de la bibliographie", "Aperçu de la citation"],
+    de: ["Abbrechen", "Andere Zitate beim Einfügen aktualisieren", "Literaturverzeichnis beim Einfügen aktualisieren", "Vorschau des Literaturverzeichnisses", "Vorschau des Zitats"],
+    pt: ["Cancelar", "Atualizar outras citações ao inserir uma nova", "Atualizar a bibliografia ao inserir uma citação", "Prévia da bibliografia", "Prévia da citação"],
+    ru: ["Отмена", "Обновлять другие цитаты при вставке новой", "Обновлять библиографию при вставке цитаты", "Предпросмотр библиографии", "Предпросмотр цитаты"],
+    ja: ["キャンセル", "新しい引用の挿入時に他の引用を更新", "引用の挿入時に参考文献を更新", "参考文献のプレビュー", "引用のプレビュー"],
+    ko: ["취소", "새 인용 삽입 시 다른 인용 업데이트", "인용 삽입 시 참고문헌 업데이트", "참고문헌 미리보기", "인용 미리보기"],
+    tr: ["İptal", "Yeni atıf eklerken diğer atıfları güncelle", "Atıf eklerken kaynakçayı güncelle", "Kaynakça önizlemesi", "Atıf önizlemesi"]
+  };
+  var done = document.getElementById("zr-done"), gear = document.getElementById("zr-gear");
+  var st = document.getElementById("st"), c = document.getElementById("c");
+  if (!done || !gear || !st || !c) return;
+  var page = done.parentNode, open = false, old = null, seq = 0;
+  function lang() {
+    var v = "en";
+    try { v = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+    if (/^zh.*(tw|hk|hant)/i.test(v)) return "zh-TW";
+    v = v.slice(0, 2).toLowerCase();
+    return T[v] ? v : "en";
+  }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function node(tag, cls, id) { var n = document.createElement(tag); n.className = cls || ""; if (id) n.id = id; return n; }
+  function option(key) {
+    var k = "oo-web-local-ref-auto-" + key, n = node("div", "zr-opt" + (get(k) === "0" ? "" : " on"));
+    n.onclick = function () { var on = !n.classList.contains("on"); n.classList.toggle("on", on); put(k, on ? "1" : "0"); };
+    n.key = k;
+    return n;
+  }
+  var o1 = option("others"), o2 = option("bib"), prev = node("div", "", "zr-prev"), cancel = node("button", "", "zr-cancel");
+  cancel.type = "button";
+  [o1, o2, prev].forEach(function (n) { page.insertBefore(n, done); });
+  page.appendChild(cancel);
+  function preview() {
+    if (!window.zrPreview) return;
+    var mine = ++seq;
+    prev.classList.add("wait");
+    put("ref-style", st.value); put("ref-lang", c.value);
+    window.zrPreview(function (list, cites) {
+      if (!open || mine !== seq) return;
+      put("ref-style", old.ks); put("ref-lang", old.kl);
+      prev.textContent = "";
+      var addc = function (arr) { arr.forEach(function (segs) { var p = node("p"); p.dir = "auto"; segs.forEach(function (g) { var sp = node("span"); sp.textContent = g.t; if (g.i) sp.style.fontStyle = "italic"; if (g.b) sp.style.fontWeight = "bold"; p.appendChild(sp); }); prev.appendChild(p); }); }; /* ZCITE-PV */
+      var cs = (cites || []).filter(function (s) { return s && s.length; });
+      var head = node("b"); head.textContent = T[lang()][4] || T.en[4];
+      if (cs.length) { prev.appendChild(head); addc(cs); head = node("b"); head.style.display = "block"; head.style.marginTop = "10px"; }
+      head.textContent = T[lang()][3]; prev.appendChild(head);
+      list.forEach(function (segs) {
+        var p = node("p"); p.dir = "auto";
+        segs.forEach(function (g) {
+          var sp = node("span"); sp.textContent = g.t;
+          if (g.i) sp.style.fontStyle = "italic";
+          if (g.b) sp.style.fontWeight = "bold";
+          p.appendChild(sp);
+        });
+        prev.appendChild(p);
+      });
+      prev.classList.remove("wait");
+    });
+  }
+  function show(sel) {
+    var btn = sel.parentNode.querySelector(".ddb"), o = sel.options[sel.selectedIndex];
+    if (btn && o) btn.textContent = o.textContent;
+  }
+  function restore(sel, value, text) {
+    sel.value = value;
+    if (sel.value !== value) { var o = node("option"); o.value = value; o.textContent = text; sel.appendChild(o); sel.value = value; }
+    show(sel);
+  }
+  function text(sel) { var o = sel.options[sel.selectedIndex]; return o ? o.textContent : ""; }
+  document.addEventListener("change", function (e) {
+    if (open && (e.target === st || e.target === c)) { e.stopPropagation(); preview(); }
+  }, true);
+  var openPage = gear.onclick, closePage = done.onclick;
+  gear.onclick = function () {
+    var t = T[lang()];
+    old = { s: st.value, st: text(st), c: c.value, ct: text(c), ks: get("ref-style"), kl: get("ref-lang") };
+    cancel.textContent = t[0]; o1.textContent = t[1]; o2.textContent = t[2];
+    prev.textContent = t[3];
+    open = true;
+    openPage();
+    setTimeout(function () { if (open) requestAnimationFrame(preview); }, 450);
+  };
+  done.onclick = function () {
+    if (!open) return;
+    open = false;
+    put("ref-style", old.ks); put("ref-lang", old.kl);
+    var newStyle = st.value !== old.s, newLang = c.value !== old.c;
+    if (newStyle) { if (newLang) put("ref-lang", c.value); st.dispatchEvent(new Event("change")); }
+    else if (newLang) c.dispatchEvent(new Event("change"));
+    closePage();
+  };
+  cancel.onclick = function () {
+    if (!open) return;
+    open = false;
+    restore(st, old.s, old.st); restore(c, old.c, old.ct);
+    put("ref-style", old.ks); put("ref-lang", old.kl);
+    closePage();
+  };
+})();
+</script>
+<script>
+/* ZREF-MAN */
+(function () {
+  var T = {
+    en: "Add manually", id: "Tambah manual", zh: "手动添加", "zh-TW": "手動新增", ms: "Tambah secara manual",
+    ar: "إضافة يدويًا", es: "Añadir manualmente", fr: "Ajouter manuellement", de: "Manuell hinzufügen",
+    pt: "Adicionar manualmente", ru: "Добавить вручную", ja: "手動で追加", ko: "직접 추가", tr: "Elle ekle"
+  };
+  var la = document.querySelector('label[for="a"]'), ins = document.getElementById("ins");
+  if (!la || !ins) return;
+  var row = ins.parentNode, par = la.parentNode;
+  if (par !== row.parentNode) return;
+  var v = "en";
+  try { v = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+  if (/^zh.*(tw|hk|hant)/i.test(v)) v = "zh-TW"; else v = v.slice(0, 2).toLowerCase();
+  if (!T[v]) v = "en";
+  var tg = document.createElement("button"), wrap = document.createElement("div"), inn = document.createElement("div");
+  tg.type = "button"; tg.id = "zm-tg"; tg.textContent = T[v];
+  wrap.className = "zm-wrap"; inn.className = "zm-in"; wrap.appendChild(inn);
+  par.insertBefore(tg, la); par.insertBefore(wrap, la);
+  var n = la;
+  while (n && n !== row) { var nx = n.nextSibling; inn.appendChild(n); n = nx; }
+  tg.onclick = function () { tg.classList.toggle("open", wrap.classList.toggle("open")); };
+  var pv = v, tries = 0, iv = setInterval(function () {
+    var x = "en";
+    try { x = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+    if (/^zh.*(tw|hk|hant)/i.test(x)) x = "zh-TW"; else x = x.slice(0, 2).toLowerCase();
+    if (!T[x]) x = "en";
+    if (x !== pv) { pv = x; tg.textContent = T[x]; }
+    if (++tries > 40) clearInterval(iv);
+  }, 250); /* ZLANG-2a */
+})();
+</script>
+<script>
+/* ZLANG-2b */
+(function () {
+  var T = { en: "Style", id: "Gaya", zh: "样式", "zh-TW": "樣式", ms: "Gaya", ar: "النمط", es: "Estilo", fr: "Style", de: "Stil", pt: "Estilo", ru: "Стиль", ja: "スタイル", ko: "스타일", tr: "Stil" };
+  var lb = document.querySelector('label[for="st_q"]');
+  if (!lb) return;
+  var pv = "", tries = 0, iv = setInterval(function () {
+    var x = "en";
+    try { x = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+    if (/^zh.*(tw|hk|hant)/i.test(x)) x = "zh-TW"; else x = x.slice(0, 2).toLowerCase();
+    if (!T[x]) x = "en";
+    if (x !== pv) { pv = x; lb.textContent = T[x]; }
+    if (++tries > 40) clearInterval(iv);
+  }, 250);
+})();
+</script>
+<script>
+/* ZREF-TRAY */
+/* ZREF-DD2 */
+(function () {
+  var T = {
+    en: { sel: "{n} selected", can: "Cancel selection", all: "All references", only: "Selected only", yr: "Year", col: "Collection", flt: "Filter" },
+    id: { sel: "{n} dipilih", can: "Batalkan pilihan", all: "Semua referensi", only: "Hanya yang dipilih", yr: "Tahun", col: "Koleksi", flt: "Filter" },
+    zh: { sel: "已选 {n} 项", can: "取消选择", all: "所有参考文献", only: "仅已选", yr: "年份", col: "分类", flt: "筛选" },
+    "zh-TW": { sel: "已選 {n} 項", can: "取消選取", all: "所有參考文獻", only: "僅顯示已選", yr: "年份", col: "分類", flt: "篩選" },
+    ms: { sel: "{n} dipilih", can: "Batal pilihan", all: "Semua rujukan", only: "Dipilih sahaja", yr: "Tahun", col: "Koleksi", flt: "Tapis" },
+    ar: { sel: "تم تحديد {n}", can: "إلغاء التحديد", all: "كل المراجع", only: "المحدد فقط", yr: "السنة", col: "المجموعة", flt: "تصفية" },
+    es: { sel: "{n} seleccionados", can: "Cancelar selección", all: "Todas las referencias", only: "Solo seleccionadas", yr: "Año", col: "Colección", flt: "Filtrar" },
+    fr: { sel: "{n} sélectionnés", can: "Annuler la sélection", all: "Toutes les références", only: "Sélection uniquement", yr: "Année", col: "Collection", flt: "Filtrer" },
+    de: { sel: "{n} ausgewählt", can: "Auswahl aufheben", all: "Alle Quellen", only: "Nur Ausgewählte", yr: "Jahr", col: "Sammlung", flt: "Filtern" },
+    pt: { sel: "{n} selecionadas", can: "Cancelar seleção", all: "Todas as referências", only: "Somente selecionadas", yr: "Ano", col: "Coleção", flt: "Filtrar" },
+    ru: { sel: "Выбрано: {n}", can: "Отменить выбор", all: "Все источники", only: "Только выбранные", yr: "Год", col: "Коллекция", flt: "Фильтр" },
+    ja: { sel: "{n} 件選択中", can: "選択を解除", all: "すべての文献", only: "選択済みのみ", yr: "年", col: "コレクション", flt: "フィルター" },
+    ko: { sel: "{n}개 선택됨", can: "선택 취소", all: "모든 참고문헌", only: "선택한 항목만", yr: "연도", col: "컬렉션", flt: "필터" },
+    tr: { sel: "{n} seçili", can: "Seçimi iptal et", all: "Tüm kaynaklar", only: "Yalnızca seçilenler", yr: "Yıl", col: "Koleksiyon", flt: "Filtrele" }
+  };
+  var q = document.getElementById("lib_q"), lib = document.getElementById("lib");
+  if (!q || !lib) return;
+  function lang() {
+    var v = "en";
+    try { v = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+    if (/^zh.*(tw|hk|hant)/i.test(v)) return "zh-TW";
+    v = v.slice(0, 2).toLowerCase();
+    return T[v] ? v : "en";
+  }
+  window.zrTx = function (k, n) { return String(T[lang()][k]).replace("{n}", n); };
+  window.zrDir = function () { return lang() === "ar" ? "rtl" : "ltr"; };
+  function node(tag, cls, id) { var n = document.createElement(tag); if (cls) n.className = cls; if (id) n.id = id; return n; }
+  var par = q.parentNode;
+  var tr = node("div", "", "zt-tray"), inn = node("div", "zt-in"), chips = node("div", "", "zt-chips");
+  var foot = node("div", "zt-foot"), cnt = node("span", "", "zt-cnt"), can = node("button", "", "zt-can");
+  can.type = "button";
+  can.onclick = function () { if (window.zrClear) window.zrClear(); };
+  foot.appendChild(cnt); foot.appendChild(can);
+  inn.appendChild(chips); inn.appendChild(foot); tr.appendChild(inn);
+  par.insertBefore(tr, lib.nextSibling);
+  var box = node("div", "zf-box"), dd = node("div", "dd zf-dd"), btn = node("button", "", "zf-btn"), menu = node("div", "ddp zf-pop", "zf-pop");
+  btn.type = "button";
+  btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18l-7 8.5V20l-4-2v-5.5z"/></svg>';
+  par.insertBefore(box, q);
+  box.appendChild(q); dd.appendChild(btn); dd.appendChild(menu); box.appendChild(dd);
+  function zf() { return window.zrZF || { sel: false, year: "", coll: "", cset: null }; }
+  function apply() {
+    var z = zf();
+    btn.classList.toggle("on", !!(z.sel || z.year || z.coll));
+    if (!window.zrDraw) return;
+    if (apply.t) { clearTimeout(apply.t); clearTimeout(apply.u); }
+    lib.classList.remove("zf-enter"); lib.classList.add("zf-leave");
+    apply.t = setTimeout(function () {
+      clearTimeout(apply.v);
+      var CL = ["transition", "height", "boxSizing", "maxHeight", "overflow", "marginTop", "paddingTop", "paddingBottom", "borderWidth"]; // ZREF-EMPTY
+      function clr() { CL.forEach(function (s) { lib.style[s] = ""; }); lib.classList.remove("zf-keep"); }
+      var h0 = lib.offsetHeight;
+      clr();
+      window.zrDraw();
+      lib.scrollTop = 0;
+      var e1 = !lib.children.length, h1 = e1 ? 0 : lib.offsetHeight;
+      if (h0 !== h1) {
+        lib.style.boxSizing = "border-box"; lib.style.maxHeight = "none"; lib.style.overflow = "hidden";
+        if (e1) lib.classList.add("zf-keep");
+        lib.style.height = h0 + "px";
+        if (!h0) { lib.style.marginTop = "0"; lib.style.paddingTop = "0"; lib.style.paddingBottom = "0"; lib.style.borderWidth = "0"; }
+        void lib.offsetHeight;
+        lib.style.transition = "height .32s ease, margin-top .32s ease, padding-top .32s ease, padding-bottom .32s ease, border-width .32s ease";
+        lib.style.height = h1 + "px";
+        if (e1) { lib.style.marginTop = "0"; lib.style.paddingTop = "0"; lib.style.paddingBottom = "0"; lib.style.borderWidth = "0"; }
+        else if (!h0) { lib.style.marginTop = ""; lib.style.paddingTop = ""; lib.style.paddingBottom = ""; lib.style.borderWidth = ""; }
+        apply.v = setTimeout(clr, 360);
+      }
+      var k = lib.children;
+      for (var i = 0; i < k.length; i++) k[i].style.animationDelay = Math.min(i, 9) * 28 + "ms";
+      lib.classList.remove("zf-leave"); lib.classList.add("zf-enter");
+      apply.u = setTimeout(function () { lib.classList.remove("zf-enter"); }, 700);
+    }, 170);
+  }
+  function op(text, on, fn) {
+    var n = node("div", "li zr-fi" + (on ? " on" : ""));
+    n.textContent = text;
+    n.onclick = function () { fn(); dd.classList.remove("open"); apply(); };
+    menu.appendChild(n);
+  }
+  function head(text) { var hd = node("div", "zf-h"); hd.textContent = text; menu.appendChild(hd); }
+  function readMeta() {
+    try { return JSON.parse(localStorage.getItem("oo-web-local-ref-meta") || "null"); } catch (e) { return null; }
+  }
+  function byName(a, b) { return String(a.name || "").localeCompare(String(b.name || "")); }
+  function build() {
+    var z = zf(), years = {}, list = [], meta = readMeta();
+    z.exp = z.exp || {};
+    menu.textContent = "";
+    menu.dir = window.zrDir();
+    op(window.zrTx("all", 0), !z.sel && !z.year && !z.coll, function () { z.sel = false; z.year = ""; z.coll = ""; z.cset = null; });
+    op(window.zrTx("only", 0), z.sel, function () { z.sel = !z.sel; });
+    var cols = ((meta && meta.collections) || []).filter(function (c) { return c && c.id && !c.deleted; });
+    var ids = {}, byP = {}, cmap = {};
+    cols.forEach(function (c) { ids[c.id] = 1; cmap[c.id] = c; });
+    cols.forEach(function (c) {
+      var k = c.parent && ids[c.parent] ? c.parent : "";
+      c._k = k; (byP[k] = byP[k] || []).push(c);
+    });
+    Object.keys(byP).forEach(function (k) { byP[k].sort(byName); });
+    var cur = z.coll && cmap[z.coll] ? cmap[z.coll] : null, pk = cur ? cur._k : "", guard = 0;
+    while (pk && guard++ < 50) { z.exp[pk] = 1; pk = cmap[pk] ? cmap[pk]._k : ""; }
+    function pick(c) {
+      if (z.coll === c.id) { z.coll = ""; z.cset = null; return; }
+      var set = {}, im = (meta && meta.items) || {};
+      Object.keys(im).forEach(function (k) {
+        var cc = im[k] && im[k].colls;
+        if (cc && cc.indexOf(c.id) >= 0) set[k] = 1;
+      });
+      z.coll = c.id; z.cset = set;
+    }
+    var seen = {};
+    function level(k, host, d) {
+      (byP[k] || []).forEach(function (c) {
+        if (seen[c.id]) return;
+        seen[c.id] = 1;
+        var kids = byP[c.id] || [];
+        var row = node("div", "li zr-fi" + (z.coll === c.id ? " on" : "") + (kids.length ? " zf-par" : ""));
+        row.textContent = c.name || "?";
+        row.dir = "auto";
+        row.style.paddingInlineStart = (20 + d * 16) + "px";
+        row.onclick = function () { pick(c); dd.classList.remove("open"); apply(); };
+        host.appendChild(row);
+        if (kids.length) {
+          var open = !!z.exp[c.id];
+          var wrap = node("div", "zf-sub" + (open ? " open" : "")), box2 = node("div", "zf-in"), ch = node("span", "zf-ch" + (open ? " open" : ""));
+          row.appendChild(ch); wrap.appendChild(box2); host.appendChild(wrap);
+          ch.onclick = function (ev) {
+            ev.stopPropagation();
+            var o = !wrap.classList.contains("open");
+            wrap.classList.toggle("open", o); ch.classList.toggle("open", o);
+            z.exp[c.id] = o ? 1 : 0;
+          };
+          level(c.id, box2, d + 1);
+        }
+      });
+    }
+    if (cols.length) { head(window.zrTx("col", 0)); level("", menu, 0); }
+    (window.zrItems || []).forEach(function (it) {
+      var y = String(it.year || "").trim();
+      if (y && !years[y]) { years[y] = 1; list.push(y); }
+    });
+    list.sort(function (a, b) { return a < b ? 1 : a > b ? -1 : 0; });
+    if (list.length) {
+      head(window.zrTx("yr", 0));
+      list.forEach(function (y) { op(y, z.year === y, function () { z.year = z.year === y ? "" : y; }); });
+    }
+  }
+  function place() {
+    var hgt = q.offsetHeight || 30;
+    btn.style.height = hgt + "px"; dd.style.height = hgt + "px";
+  }
+  btn.title = window.zrTx("flt", 0);
+  btn.onclick = function () {
+    place();
+    if (dd.classList.contains("open")) { dd.classList.remove("open"); return; }
+    btn.title = window.zrTx("flt", 0);
+    build();
+    var rc = dd.getBoundingClientRect(), hh = Math.min(menu.scrollHeight, 220) + 12, bl = (window.innerHeight || 600) - rc.bottom;
+    if (bl < hh && rc.top > bl) dd.classList.add("up"); else dd.classList.remove("up");
+    dd.classList.add("open");
+  };
+  document.addEventListener("pointerdown", function (e) {
+    if (!menu.contains(e.target) && !btn.contains(e.target)) dd.classList.remove("open");
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") dd.classList.remove("open"); });
+  setTimeout(place, 400);
+})();
+</script>
+</body>
+</html>

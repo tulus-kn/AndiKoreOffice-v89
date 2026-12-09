@@ -1,0 +1,35 @@
+import { useRef } from 'react'
+import { addFonts, prepareCustomFonts } from './customFonts'
+
+export function AddFontButton() {
+  const ref = useRef<HTMLInputElement>(null)
+
+  async function onPick(files: FileList | null) {
+    if (!files?.length) return
+    const r = await addFonts(Array.from(files))
+    await prepareCustomFonts().catch(() => {})
+    const parts: string[] = []
+    if (r.added.length) parts.push(`Added: ${r.added.join(', ')}.\nIt will appear in the font list in a moment.`)
+    if (r.skipped.length) parts.push(`Skipped (only .ttf/.otf supported): ${r.skipped.join(', ')}`)
+    window.alert(parts.join('\n\n'))
+  }
+
+  return (
+    <>
+      <input
+        ref={ref}
+        type="file"
+        hidden
+        multiple
+        accept=".ttf,.otf"
+        onChange={(e) => {
+          void onPick(e.target.files)
+          e.target.value = ''
+        }}
+      />
+      <button type="button" className="btn" onClick={() => ref.current?.click()}>
+        Add font
+      </button>
+    </>
+  )
+}

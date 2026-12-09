@@ -1,15 +1,16 @@
-# Kunci & rahasia — jangan pernah di commit
-*.jks
-*.keystore
-*.bks
-*.p12
-*.pfx
-*.idsig
-*CREDENTIALS*
-*keystore*properties
-*.env
+# 依赖与构建
+node_modules/
+packages/oo-offline/node_modules/
+dist/
+html/
+html.zip
+*.tsbuildinfo
 
-# Artefak build lokal yang tidak perlu di-track
-work/
-out/
-*.apk.idsig
+# 系统 / 工具
+.DS_Store
+Thumbs.db
+*.log
+*.local
+.vscode/
+.idea/
+!public/vendor/sdkjs-plugins/mendeley/dist/

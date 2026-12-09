@@ -1,0 +1,109 @@
+// QKP2
+(function (window) {
+  var DATA = null, cur = 1, mode = 'both';
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function msg(t) { el('msg').textContent = t || ''; }
+  function load() {
+    if (DATA) return Promise.resolve(DATA);
+    return fetch('../quran-kemenag/quran.json').then(function (r) {
+      if (!r.ok) throw new Error('quran.json ' + r.status);
+      return r.json();
+    }).then(function (d) { DATA = d; return d; });
+  }
+  function surahOf(id) { return DATA.surah.filter(function (x) { return x[0] === id; })[0]; }
+  function render(id, from, to, m, noHead) {
+    var s = surahOf(id), h = '';
+    if (from === 1 && !noHead) h += '<p dir="rtl" style="text-align:right">' + esc(s[2]) + '</p>';
+    DATA.ayat[String(id)].forEach(function (a) {
+      if (a[0] < from || a[0] > to) return;
+      if (m !== 'trans') h += '<p dir="rtl" style="text-align:right">' + esc(a[1]) + '</p>';
+      if (m !== 'arab') h += '<p>(' + a[0] + ') ' + esc(a[2]) + '</p>';
+    });
+    return h;
+  }
+  function paste(h) { window.Asc.plugin.executeMethod('PasteHtml', [h]); }
+  function setOpen(o) {
+    el('dd').classList.toggle('open', o);
+    el('ddb').setAttribute('aria-expanded', o ? 'true' : 'false');
+    if (o) {
+      var sel = el('ddl').querySelector('.sel');
+      if (sel) el('ddl').scrollTop = Math.max(0, sel.offsetTop - 80);
+    }
+  }
+  function pick(id) {
+    cur = id;
+    var s = surahOf(id);
+    el('ddt').textContent = s[0] + '. ' + s[1] + ' - ' + s[2] + ' (' + s[4] + ')';
+    var items = el('ddl').children;
+    for (var i = 0; i < items.length; i++) items[i].classList.toggle('sel', parseInt(items[i].getAttribute('data-id'), 10) === id);
+    el('from').value = 1; el('to').value = s[4];
+    el('from').max = s[4]; el('to').max = s[4];
+    msg('');
+  }
+  function onInsert() {
+    var s = surahOf(cur);
+    var f = parseInt(el('from').value, 10), t = parseInt(el('to').value, 10);
+    if (!(f >= 1 && t <= s[4] && f <= t)) { msg('Range must be 1-' + s[4] + ' and From <= To'); return; }
+    paste(render(cur, f, t, mode, false));
+    msg(s[1] + ' ' + f + '-' + t + ' inserted');
+  }
+  var timer = null;
+  function onSearch() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var q = el('q').value.trim().toLowerCase(), box = el('res');
+      box.innerHTML = '';
+      if (q.length < 2) { msg(''); return; }
+      var n = 0;
+      for (var i = 0; i < DATA.surah.length && n < 30; i++) {
+        var sid = DATA.surah[i][0], rows = DATA.ayat[String(sid)];
+        for (var j = 0; j < rows.length && n < 30; j++) {
+          if (rows[j][2].toLowerCase().indexOf(q) === -1) continue;
+          n++;
+          (function (sid, num, name, text) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = name + ' ' + num + ': ' + (text.length > 90 ? text.substring(0, 90) + '...' : text);
+            b.onclick = function () { paste(render(sid, num, num, mode, true)); msg(name + ' ' + num + ' inserted'); };
+            box.appendChild(b);
+          })(sid, rows[j][0], DATA.surah[i][1], rows[j][2]);
+        }
+      }
+      msg(n === 0 ? 'No match' : (n >= 30 ? 'First 30 matches' : n + ' matches'));
+    }, 250);
+  }
+  function build() {
+    var list = el('ddl');
+    DATA.surah.forEach(function (s) {
+      var d = document.createElement('div');
+      d.className = 'it'; d.setAttribute('role', 'option'); d.setAttribute('data-id', s[0]);
+      d.innerHTML = '<span>' + s[0] + '. ' + esc(s[1]) + ' (' + s[4] + ')</span><span class="ar">' + esc(s[2]) + '</span>';
+      d.onclick = function () { pick(s[0]); setOpen(false); };
+      list.appendChild(d);
+    });
+    el('ddb').onclick = function () { setOpen(!el('dd').classList.contains('open')); };
+    document.addEventListener('pointerdown', function (e) {
+      if (!el('dd').contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    var bs = el('seg').children;
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = function () {
+        mode = this.getAttribute('data-m');
+        for (var k = 0; k < bs.length; k++) bs[k].classList.toggle('on', bs[k] === this);
+      };
+    }
+    el('ins').onclick = onInsert;
+    el('q').oninput = onSearch;
+    pick(1);
+  }
+  function theme(t) { document.documentElement.classList.toggle('dk', !!(t && t.type === 'dark')); }
+  window.Asc.plugin.onThemeChanged = theme;
+  window.Asc.plugin.init = function () {
+    if (window.Asc.plugin.theme) theme(window.Asc.plugin.theme);
+    load().then(build).catch(function (e) { msg('Error: ' + e.message); console.log('QKP2 error', e); });
+    console.log('QKP2 init');
+  };
+  window.Asc.plugin.button = function () {};
+})(window);

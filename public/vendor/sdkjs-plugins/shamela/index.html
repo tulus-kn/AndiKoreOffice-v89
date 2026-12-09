@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maktabah Syamilah</title>
+<style>
+@font-face{font-family:AmiriAr;src:url(Amiri-Regular.ttf) format("truetype");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+:root{--bg:#ffffff;--fg:#1f2328;--mut:#6b7280;--bd:#d5d8dd;--dv:#e3e5e8;--hov:#eef0f3;--sel:#e1e5ea;--pri:#1f70e5;--prih:#3b82ee}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;padding:8px 10px;overflow:hidden;background:var(--bg);color:var(--fg);font:12px AmiriAr,system-ui,sans-serif}
+.top{flex:none;position:relative;z-index:20}
+.row{display:flex;gap:6px;margin-bottom:6px}
+.field{flex:1;min-width:0;height:24px;padding:1px 6px;font:12px AmiriAr,system-ui,sans-serif;color:var(--fg);background:var(--bg);border:.571429px solid var(--bd);border-radius:4px;outline:0}
+.field:focus{border-color:var(--pri)}
+.field::placeholder{color:var(--mut)}
+button{height:24px;padding:0 10px;font:12px AmiriAr,system-ui,sans-serif;color:var(--fg);background:var(--bg);border:.571429px solid var(--bd);border-radius:4px;cursor:pointer}
+button:active{background:var(--sel)}
+button.pri{color:var(--prit,#fff);background:var(--pri);border-color:var(--pri)}
+button.pri:active{background:var(--prih)}
+@media (hover:hover){button:hover{background:var(--hov)}button.pri:hover{background:var(--prih)}}
+.dd{position:relative;flex:1;min-width:0}
+.ddb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+.ddb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{flex:none;width:10px;height:10px;color:var(--mut)}
+.ddl{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:30;background:var(--bg);border:.571429px solid var(--bd);border-radius:12px;box-shadow:rgba(0,0,0,.176) 0 6px 12px 0;padding:5px 0;max-height:min(280px,50vh);overflow-y:auto;overscroll-behavior:contain;display:block;visibility:hidden;opacity:0;pointer-events:none;transform:scale(.8);transform-origin:top left;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.dd.open .ddl{visibility:visible;opacity:1;pointer-events:auto;transform:none;transition:opacity .2s ease,transform .2s ease,visibility 0s}
+.di{padding:5px 20px;font-size:12px;line-height:16px;cursor:pointer;color:var(--fg)}
+.di:active{background:var(--hov)}
+.di.sel{background:var(--sel)}
+.ar .di{direction:rtl;text-align:right;font-size:15px;line-height:22px}
+.ar .ddb span{direction:rtl;font-size:14px}
+#msg{flex:none;min-height:16px;margin:4px 0;font-size:11px;color:var(--mut)}
+#res{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.cd{display:block;margin:5px 0;padding:8px 9px;background:var(--bg);border:.571429px solid var(--dv);border-radius:4px;cursor:pointer}
+.cd.n{animation:fin .25s ease both}
+.cd:active{background:var(--hov)}
+.rb{display:block;font-weight:600;font-size:12px;color:var(--fg)}
+.au{display:block;font-size:11px;color:var(--mut)}
+.rh{display:block;font-size:16px;line-height:1.8;direction:rtl;text-align:right}
+#view{display:none;flex:1 1 auto;min-height:0;flex-direction:column}
+#view.on{display:flex;animation:fin .22s ease both}
+#vtop{flex:none;position:relative;z-index:20}
+#vrow{flex:none;position:relative;z-index:19}
+#phead{flex:none;font-size:11px;color:var(--mut);margin:2px 0 6px}
+#vbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#ptxt{direction:rtl;text-align:right;font-size:18px;line-height:2;padding:6px 2px;user-select:text;-webkit-user-select:text}
+.ps{white-space:pre-wrap;padding:8px 0;border-bottom:.571429px solid var(--dv)}
+.ps:last-child{border-bottom:0}
+.nav{flex:none;margin:8px 0 0}
+@keyframes fin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+</style>
+<style>
+#out{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.q{direction:rtl;text-align:right;font-size:22px;line-height:2.3;padding:6px 2px;user-select:text;-webkit-user-select:text}
+.tf{direction:rtl;text-align:right;font-size:17px;line-height:2;white-space:pre-wrap;padding:8px 2px;border-top:.571429px solid var(--dv);user-select:text;-webkit-user-select:text}
+.hd{font-size:11px;color:var(--mut);margin:2px 0 4px;direction:ltr;text-align:left}
+.hit{padding:8px 0;border-bottom:.571429px solid var(--dv);cursor:pointer}
+.hit .r{font-size:11px;color:var(--mut);direction:rtl;text-align:right}
+.hit .t{direction:rtl;text-align:right;font-size:17px;line-height:2}
+.nav{flex-wrap:wrap}.nav button{flex:1 1 auto!important;white-space:nowrap;min-width:0}
+.sl button,.hit button{font-size:18px!important;height:auto!important;min-height:40px;padding:4px 14px!important;line-height:1.7;margin-top:6px!important}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;direction:rtl;padding:4px 0 8px}
+.gh{direction:rtl;text-align:right;font-size:16px;color:var(--mut);margin:10px 2px 2px;border-bottom:.571429px solid var(--dv)}
+button.sc{display:inline-flex!important;flex-direction:column;align-items:flex-start;direction:rtl;text-align:right;white-space:normal!important;height:auto!important;min-height:0!important;padding:6px 12px!important}
+.sg button.sc{width:100%}
+.hit button.sc{font-size:18px!important;line-height:1.6}
+.sc .sct{font-weight:600;font-size:18px;line-height:1.6}
+.sc .scs{font-size:13px;color:var(--mut);line-height:1.5}
+.hit.wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;direction:rtl}
+.hit.wg>.t{grid-column:1/-1}
+.hit.wg button.sc{margin:0!important;width:100%}
+mark{background:#ffe066;color:#000;border-radius:2px;padding:0}
+.sn{text-align:center;font-size:18px;font-weight:600;padding:6px 0;margin:6px 0;border:.571429px solid var(--dv);border-radius:4px}
+button.tab.on{color:var(--prit,#fff);background:var(--pri);border-color:var(--pri)}
+</style>
+<style>
+.hit .rt{direction:rtl;text-align:right;font-weight:600;font-size:16px}
+.nt{direction:rtl;text-align:right;font-size:21px;line-height:2.3;white-space:pre-wrap;padding:8px 2px;user-select:text;-webkit-user-select:text}
+</style>
+<script src="zst.js"></script><script src="plugins.js"></script><script src="code.js"></script>
+<script src="../ref-manager/refmap.js"></script><script src="../zr-shared/translit.js"></script><script src="../zr-shared/lexicon-extra.js"></script><script src="../zr-shared/translit2.js"></script><script src="../zr-shared/card.js"></script><script src="../zr-shared/payload.js"></script><script src="zsave.js"></script><script src="mtbackup.js"></script><script src="muthalaah.js"></script><script src="zrset.js"></script><script src="titleicon.js"></script>
+<style>
+select.field{min-width:0;direction:rtl}
+details#flt{margin:0 0 4px}
+details#flt summary{font-size:13px;color:var(--mut);cursor:pointer;padding:2px 0}
+#chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}
+button.chip{flex:none;height:auto!important;white-space:normal!important;padding:2px 10px!important;font-size:13px!important}
+.fs{direction:rtl;text-align:right;font-size:18px;line-height:2.1;white-space:pre-wrap;padding:6px 0;margin-top:6px;border-top:.571429px solid var(--dv);user-select:text;-webkit-user-select:text}
+.hit .fb{margin-top:4px;flex:none}
+.tc{display:flex;align-items:center;gap:4px;direction:rtl;border-bottom:.571429px solid var(--dv)}
+.tc button{height:auto!important;white-space:normal!important;border:none!important;background:none!important}
+.tc .tt{flex:1;text-align:right;font-size:17px;line-height:1.9;padding:4px 6px!important}
+.tc .tx{flex:none;width:30px;font-size:20px;padding:0!important}
+</style>
+<style>/*SHM4*/
+.hit .fb,button.fb{font-size:13px!important;height:auto!important;min-height:0!important;line-height:1.4!important;padding:3px 10px!important;width:auto!important}
+.nt{font-size:17px!important;line-height:2!important}
+</style>
+<style>/*SHM5*/
+.ddb{display:block;width:100%;min-width:0;text-align:right;direction:rtl;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px;box-sizing:border-box}
+.ddm{position:fixed;z-index:9999;margin:0;list-style:none;overflow-y:auto;box-sizing:border-box;padding:5px 0;background:var(--bg,#fff);color:var(--fg,#1f2328);border:.571429px solid var(--bd,#d5d8dd);border-radius:12px;box-shadow:0 6px 12px rgba(0,0,0,.176);font:12px/16px "Segoe UI",Arial,Helvetica,sans-serif;direction:rtl;visibility:hidden;opacity:0;pointer-events:none;transform:scale(.8);transform-origin:top left;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.ddm.open{visibility:visible;opacity:1;pointer-events:auto;transform:none;transition:opacity .2s ease,transform .2s ease,visibility 0s}
+.ddm li{position:relative;padding:5px 20px;cursor:pointer;text-align:right}
+.ddm li:hover{background:var(--hov,rgba(0,0,0,.08))}
+.ddm li.on::before{content:"\2713";position:absolute;right:6px;top:5px}
+</style>
+<style>/*SHM6*/
+.ddb,.ddm{font-family:Amiri,serif!important}
+.ddb{font-size:17px!important;position:relative;padding-left:28px!important}
+.ddb::after{content:"";position:absolute;left:11px;top:50%;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-70%) rotate(45deg)}
+.ddm{font-size:17px!important}
+.ddm li{line-height:1.7!important}
+</style>
+<style>/*SHM7*/
+.ddb,.ddm{font-family:AmiriAr,system-ui,sans-serif!important;font-size:12px!important}
+.ddb.dar,.ddm li.dar{font-size:14px!important}
+.ddm li{line-height:1.6!important}
+.ddm li.on::before{content:""!important;width:4px;height:8px;top:50%;right:9px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-65%) rotate(45deg)}
+</style>
+<style>/*SHM8*/
+.fs{border-top:none!important}
+</style>
+</head>
+<body>
+<div class="top" id="top">
+<div class="row"><button type="button" class="tab on" id="t1" style="flex:1">Cari</button><button type="button" class="tab" id="t2" style="flex:1">Kitab</button><button type="button" class="tab" id="t3" style="flex:1">Baca</button></div>
+<div id="p1">
+<div class="row"><input class="field" id="sq" type="search" placeholder="Cari kata di seluruh Maktabah Syamilah" style="flex:1;min-width:0"><button type="button" class="pri" id="sgo" style="flex:none">Cari</button></div>
+<details id="flt"><summary id="fs">Filter</summary>
+<div class="row"><select class="field" id="fa" style="flex:1"><option value="">Semua kategori</option></select></div>
+<div class="row"><select class="field" id="fd" style="flex:1"><option value="">Semua dekade wafat</option></select></div>
+</details>
+<div id="chips"></div>
+</div>
+<div id="p2" style="display:none">
+<div class="row"><input class="field" id="lq" type="search" placeholder="Nama kitab atau penulis (min 3 huruf)" style="flex:1;min-width:0"><button type="button" id="lk" style="flex:none">Kitab</button></div>
+</div>
+<div id="p3" style="display:none">
+<div class="row"><input class="field" id="bkid" type="text" inputmode="numeric" placeholder="ID kitab" style="flex:1;min-width:0"><button type="button" class="pri" id="bgo" style="flex:none">Buka</button></div>
+<div class="row"><input class="field" id="juz" type="text" inputmode="numeric" placeholder="juz (opsional)" style="flex:1;min-width:0"><input class="field" id="pgn" type="text" inputmode="numeric" placeholder="hlm cetak (opsional)" style="flex:1;min-width:0"></div>
+<div class="row"><button type="button" id="bp">&lsaquo;</button><button type="button" id="bx">&rsaquo;</button><button type="button" id="btoc" style="flex:1">Daftar isi</button><button type="button" id="bs" style="flex:1">Cari di kitab ini</button></div>
+<div class="row"><input class="field" id="hf" type="search" placeholder="Tandai kata di halaman" style="flex:1"></div>
+</div>
+</div>
+<div id="msg"></div>
+<div id="out"></div>
+<div class="row nav" id="nv" style="display:none"><button type="button" class="pri" id="it" style="flex:2">Sisipkan teks</button><button type="button" id="fn" style="flex:1">Sitasi</button></div>
+</body>
+</html>

@@ -1,0 +1,225 @@
+import { useCallback, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { FormaIcon, kindFromCls } from './formaIcons'
+import { hasAllFiles, listDir, readPath, requestAllFiles, type DirEntry } from './nativeFiles'
+import { openFileObject, pickLocalFileSystem } from './newDoc'
+
+const EXTS = new Set(['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf'])
+const PLACES = [
+  { label: 'Internal storage', path: '' },
+  { label: 'Downloads', path: 'Download' },
+  { label: 'Documents', path: 'Documents' },
+  { label: 'OfficeWebLocal', path: 'Documents/OfficeWebLocal' },
+  { label: 'Pictures', path: 'Pictures' },
+  { label: 'DCIM', path: 'DCIM' }
+]
+
+function extOf(n: string): string {
+  const i = n.lastIndexOf('.')
+  return i >= 0 ? n.slice(i + 1).toLowerCase() : ''
+}
+
+function kindCls(ext: string): 'word' | 'cell' | 'slide' | 'pdf' {
+  if (ext === 'xlsx' || ext === 'xls' || ext === 'ods' || ext === 'csv') return 'cell'
+  if (ext === 'pptx' || ext === 'ppt' || ext === 'odp') return 'slide'
+  if (ext === 'pdf') return 'pdf'
+  return 'word'
+}
+
+function fmtSize(b: number): string {
+  if (!b) return '0 B'
+  const u = ['B', 'KB', 'MB', 'GB']
+  const i = Math.min(Math.floor(Math.log(b) / Math.log(1024)), u.length - 1)
+  return (b / 1024 ** i).toFixed(i ? 1 : 0) + ' ' + u[i]
+}
+
+function fmtDate(ms: number): string {
+  return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+function FolderIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M3 6.5A2.5 2.5 0 015.5 4H9l2 2.5h7.5A2.5 2.5 0 0121 9v8.5a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5z" fill="#f5b942" />
+    </svg>
+  )
+}
+
+function Picker(props: { navigate: (to: string) => void; onClose: () => void }) {
+  const { navigate, onClose } = props
+  const [perm, setPerm] = useState<boolean | null>(null)
+  const [path, setPath] = useState('Download')
+  const [items, setItems] = useState<DirEntry[]>([])
+  const [sel, setSel] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const checkPerm = useCallback(() => {
+    void hasAllFiles().then(setPerm).catch(() => setPerm(false))
+  }, [])
+
+  useEffect(() => {
+    checkPerm()
+    window.addEventListener('focus', checkPerm)
+    document.addEventListener('visibilitychange', checkPerm)
+    return () => {
+      window.removeEventListener('focus', checkPerm)
+      document.removeEventListener('visibilitychange', checkPerm)
+    }
+  }, [checkPerm])
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+
+  useEffect(() => {
+    if (!perm) return undefined
+    let dead = false
+    setErr('')
+    setSel('')
+    listDir(path)
+      .then((list) => {
+        if (dead) return
+        const keep = list.filter((e) => e.dir || EXTS.has(extOf(e.name)))
+        keep.sort((a, b) => (a.dir === b.dir ? a.name.toLowerCase().localeCompare(b.name.toLowerCase()) : a.dir ? -1 : 1))
+        setItems(keep)
+      })
+      .catch((e) => {
+        if (dead) return
+        setItems([])
+        setErr(String((e && e.message) || e))
+      })
+    return () => {
+      dead = true
+    }
+  }, [perm, path])
+
+  const segs = path ? path.split('/') : []
+
+  async function openSel(name: string) {
+    if (!name || busy) return
+    setBusy(true)
+    try {
+      const buf = await readPath(path ? path + '/' + name : name)
+      await openFileObject(new File([buf], name), navigate)
+      onClose()
+    } catch (e) {
+      setErr(String((e as Error)?.message || e))
+      setBusy(false)
+    }
+  }
+
+  function onRow(it: DirEntry) {
+    if (it.dir) setPath(path ? path + '/' + it.name : it.name)
+    else setSel(it.name)
+  }
+
+  return (
+    <div
+      className="fp-back"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div className="fp" role="dialog" aria-label="Open local file">
+        <div className="fp-title">
+          <span>Open local file</span>
+          <button type="button" className="fp-x" onClick={onClose} aria-label="Close">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="fp-body">
+          <nav className="fp-places">
+            {PLACES.map((p) => (
+              <button key={p.label} type="button" className={path === p.path ? 'on' : ''} onClick={() => setPath(p.path)}>
+                {p.label}
+              </button>
+            ))}
+          </nav>
+
+          <section className="fp-main">
+            <div className="fp-path">
+              <button type="button" className="fp-up" disabled={!path} onClick={() => setPath(segs.slice(0, -1).join('/'))} aria-label="Up">
+                ↑
+              </button>
+              <button type="button" onClick={() => setPath('')}>Internal storage</button>
+              {segs.map((s, i) => (
+                <span key={i} className="fp-crumb">
+                  <i>›</i>
+                  <button type="button" onClick={() => setPath(segs.slice(0, i + 1).join('/'))}>{s}</button>
+                </span>
+              ))}
+            </div>
+
+            {perm === false ? (
+              <div className="fp-perm">
+                <b>Akses semua file diperlukan</b>
+                <span>Izinkan aplikasi membaca penyimpanan supaya folder perangkat bisa ditampilkan.</span>
+                <button type="button" className="fp-ok" onClick={() => void requestAllFiles()}>Grant access</button>
+              </div>
+            ) : (
+              <>
+                <div className="fp-head">
+                  <span />
+                  <span>Name</span>
+                  <span>Size</span>
+                  <span>Modified</span>
+                </div>
+                <div className="fp-list">
+                  {err && <div className="fp-empty">{err}</div>}
+                  {!err && perm && !items.length && <div className="fp-empty">Folder ini kosong</div>}
+                  {items.map((it) => (
+                    <div
+                      key={it.name}
+                      className={`fp-row${sel === it.name && !it.dir ? ' sel' : ''}`}
+                      onClick={() => onRow(it)}
+                      onDoubleClick={() => {
+                        if (!it.dir) void openSel(it.name)
+                      }}
+                    >
+                      <span className="fp-ic">
+                        {it.dir ? <FolderIcon /> : <FormaIcon kind={kindFromCls(kindCls(extOf(it.name)))} size={22} />}
+                      </span>
+                      <span className="fp-name">{it.name}</span>
+                      <span className="fp-mut">{it.dir ? '' : fmtSize(it.size)}</span>
+                      <span className="fp-mut">{it.modified ? fmtDate(it.modified) : ''}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        </div>
+
+        <div className="fp-foot">
+          <input className="fp-file" readOnly value={sel} placeholder="File name" />
+          <button type="button" className="fp-link" onClick={() => { onClose(); pickLocalFileSystem(navigate) }}>
+            System picker
+          </button>
+          <button type="button" className="fp-ok" disabled={!sel || busy} onClick={() => void openSel(sel)}>
+            {busy ? 'Opening…' : 'Open'}
+          </button>
+          <button type="button" className="fp-cancel" onClick={onClose}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function showFilePicker(navigate: (to: string) => void): void {
+  const host = document.createElement('div')
+  document.body.appendChild(host)
+  const root = createRoot(host)
+  const close = () => {
+    root.unmount()
+    host.remove()
+  }
+  root.render(<Picker navigate={navigate} onClose={close} />)
+}

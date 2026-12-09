@@ -1,0 +1,6 @@
+References plugin (ref-manager)
+
+- citeproc.browser.js: citeproc-js 2.4.63 by Frank Bennett, wrapped for browser use.
+  Dual-licensed (CPAL-1.0 OR AGPL); used here under the GNU AGPL, version 3 or later. See LICENSE-citeproc.txt.
+- csl/*.csl and csl/locales-*.xml: Citation Style Language project
+  (https://github.com/citation-style-language). Each file carries its own rights statement.

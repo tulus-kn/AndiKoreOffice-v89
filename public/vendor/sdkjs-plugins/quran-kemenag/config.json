@@ -1,0 +1,24 @@
+{
+  "name": "Quran Kemenag",
+  "guid": "asc.{8B3E5C1A-4D27-4F6B-9A10-6C2E7D4B1F35}",
+  "version": "1.0.0",
+  "variations": [
+    {
+      "description": "Quran Kemenag offline",
+      "url": "index.html",
+      "EditorsSupport": [
+        "word"
+      ],
+      "isVisual": false,
+      "isModal": false,
+      "isInsideMode": false,
+      "isSystem": true,
+      "initDataType": "none",
+      "initData": "",
+      "buttons": [],
+      "events": [
+        "onToolbarMenuClick"
+      ]
+    }
+  ]
+}

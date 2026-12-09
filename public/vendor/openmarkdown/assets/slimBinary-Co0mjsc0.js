@@ -1,0 +1,1 @@
+import{B as r}from"./BinaryModule-BmeyZWwZ-4e2TET1R.js";import"./preload-helper-DMGCcr4D.js";const m=""+new URL(""+new URL("harper_wasm_slim_bg-ChaU7UNk.wasm",import.meta.url).href,import.meta.url).href,i=r.create(m,"slim");export{i as slimBinary};

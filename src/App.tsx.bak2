@@ -1,0 +1,159 @@
+import { useEffect, useRef, useState } from 'react'
+import { HomePage } from './HomePage'
+import { NewMenu } from './NewMenu'
+import { EditorPage, type EditorHandle } from './EditorPage'
+import { useLocale } from './i18n'
+import { clearPendingDoc, getPendingDoc, type PendingDoc } from './pendingDoc'
+import { parseEditorQuery } from './route'
+import { applyTheme, getInitialTheme, type Theme } from './theme'
+
+const MAX_TABS = 5
+let seq = 0
+
+type Tab = { id: string; doc: PendingDoc; modified: boolean; status: string; error: string }
+
+export default function App() {
+  const { t } = useLocale()
+  const [tabs, setTabs] = useState<Tab[]>([])
+  const [active, setActive] = useState('home')
+  const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  const [saving, setSaving] = useState(false)
+  const [menu, setMenu] = useState<{ left: number; bottom: number } | null>(null)
+  const handles = useRef<Record<string, EditorHandle>>({})
+
+  useEffect(() => {
+    applyTheme(theme)
+    Object.values(handles.current).forEach((h) => h.setTheme(theme))
+  }, [theme])
+
+  const patch = (id: string, p: Partial<Tab>) =>
+    setTabs((ts) => ts.map((x) => (x.id === id ? { ...x, ...p } : x)))
+
+  const register = (id: string, h: EditorHandle | null) => {
+    if (h) handles.current[id] = h
+    else delete handles.current[id]
+  }
+
+  const navigate = (to: string) => {
+    if (!to.startsWith('/editor')) {
+      setActive('home')
+      return
+    }
+    const q = parseEditorQuery(to.includes('?') ? to.slice(to.indexOf('?')) : '')
+    const doc: PendingDoc | null =
+      getPendingDoc() ||
+      (q
+        ? {
+            title: `${q.isNew ? t('newDocTitle') : t('docTitle')}.${q.fileType}`,
+            fileType: q.fileType,
+            buffer: null,
+            ephemeral: true
+          }
+        : null)
+    clearPendingDoc()
+    if (!doc) return
+    if (tabs.length >= MAX_TABS) {
+      window.alert(`Maksimal ${MAX_TABS} tab. Tutup salah satu dulu.`)
+      return
+    }
+    const id = `t${++seq}`
+    setTabs((ts) => [...ts, { id, doc, modified: false, status: '', error: '' }])
+    setActive(id)
+  }
+
+  function closeTab(id: string) {
+    const idx = tabs.findIndex((x) => x.id === id)
+    if (idx < 0) return
+    if (tabs[idx].modified && !window.confirm('Perubahan belum disimpan. Tutup tab ini?')) return
+    const rest = tabs.filter((x) => x.id !== id)
+    setTabs(rest)
+    if (active === id) setActive(rest[Math.min(idx, rest.length - 1)]?.id ?? 'home')
+  }
+
+  async function onSave() {
+    if (active === 'home') return
+    setSaving(true)
+    try {
+      await handles.current[active]?.save()
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const activeTab = tabs.find((x) => x.id === active)
+
+  return (
+    <div className="shell">
+      <div className="tabbar">
+        <div className="tabs">
+          <button
+            type="button"
+            className={`tab${active === 'home' ? ' on' : ''}`}
+            onClick={() => setActive('home')}
+            aria-label="Home"
+          >
+            ⌂
+          </button>
+          {tabs.map((tb) => (
+            <div
+              key={tb.id}
+              className={`tab${active === tb.id ? ' on' : ''}`}
+              onClick={() => setActive(tb.id)}
+            >
+              {tb.modified && <span className="dot" />}
+              <span className="name">{tb.doc.title}</span>
+              <button
+                type="button"
+                className="x"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  closeTab(tb.id)
+                }}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          <button type="button" className="tab" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ left: r.left, bottom: r.bottom }) }} aria-label="New">
+            +
+          </button>
+        </div>
+        {activeTab && <span className="tabbar-status">{activeTab.status}</span>}
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          aria-label="Theme"
+        >
+          {theme === 'dark' ? '☀' : '☾'}
+        </button>
+        {activeTab && (
+          <button type="button" className="btn primary" disabled={saving} onClick={() => void onSave()}>
+            {saving ? t('saving') : t('save')}
+          </button>
+        )}
+      </div>
+      <NewMenu anchor={menu} onClose={() => setMenu(null)} navigate={navigate} />
+      <div className="views">
+        <div className={`view${active === 'home' ? ' on' : ''}`}>
+          <HomePage navigate={navigate} />
+        </div>
+        {tabs.map((tb) => (
+          <div key={tb.id} className={`view ed${active === tb.id ? ' on' : ''}`}>
+            <EditorPage
+              id={tb.id}
+              doc={tb.doc}
+              theme={theme}
+              error={tb.error}
+              register={register}
+              onStatus={(id, s) => patch(id, { status: s })}
+              onModified={(id, m) => patch(id, { modified: m })}
+              onError={(id, m) => patch(id, { error: m })}
+              onClose={closeTab}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Quran",
+  "guid": "asc.{5D2A7E94-1B3C-4E68-8F07-A9C4D6E21B58}",
+  "version": "1.0.0",
+  "variations": [
+    {
+      "description": "Quran Kemenag picker (offline)",
+      "url": "index.html",
+      "type": "panel",
+      "icons": [
+        "icon.png",
+        "icon@2x.png"
+      ],
+      "EditorsSupport": [
+        "word"
+      ],
+      "isVisual": true,
+      "isModal": false,
+      "isInsideMode": true,
+      "isSystem": false,
+      "initDataType": "none",
+      "initData": "",
+      "buttons": []
+    }
+  ]
+}

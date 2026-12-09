@@ -1,0 +1,81 @@
+// QKP1
+(function (window) {
+  var DATA = null;
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function msg(t) { el('msg').textContent = t || ''; }
+  function load() {
+    if (DATA) return Promise.resolve(DATA);
+    return fetch('../quran-kemenag/quran.json').then(function (r) {
+      if (!r.ok) throw new Error('quran.json ' + r.status);
+      return r.json();
+    }).then(function (d) { DATA = d; return d; });
+  }
+  function surahOf(id) { return DATA.surah.filter(function (x) { return x[0] === id; })[0]; }
+  function render(id, from, to, mode, noHead) {
+    var s = surahOf(id), h = '';
+    if (from === 1 && !noHead) h += '<p dir="rtl" style="text-align:right">' + esc(s[2]) + '</p>';
+    DATA.ayat[String(id)].forEach(function (a) {
+      if (a[0] < from || a[0] > to) return;
+      if (mode !== 'trans') h += '<p dir="rtl" style="text-align:right">' + esc(a[1]) + '</p>';
+      if (mode !== 'arab') h += '<p>(' + a[0] + ') ' + esc(a[2]) + '</p>';
+    });
+    return h;
+  }
+  function paste(h) { window.Asc.plugin.executeMethod('PasteHtml', [h]); }
+  function onSurah() {
+    var s = surahOf(parseInt(el('surah').value, 10));
+    el('from').value = 1; el('to').value = s[4];
+    el('from').max = s[4]; el('to').max = s[4];
+    msg('');
+  }
+  function onInsert() {
+    var id = parseInt(el('surah').value, 10), s = surahOf(id);
+    var f = parseInt(el('from').value, 10), t = parseInt(el('to').value, 10);
+    if (!(f >= 1 && t <= s[4] && f <= t)) { msg('Range must be 1-' + s[4] + ' and From <= To'); return; }
+    paste(render(id, f, t, el('mode').value, false));
+    msg(s[1] + ' ' + f + '-' + t + ' inserted');
+  }
+  var timer = null;
+  function onSearch() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var q = el('q').value.trim().toLowerCase(), box = el('res');
+      box.innerHTML = '';
+      if (q.length < 2) return;
+      var n = 0;
+      for (var i = 0; i < DATA.surah.length && n < 30; i++) {
+        var sid = DATA.surah[i][0], rows = DATA.ayat[String(sid)];
+        for (var j = 0; j < rows.length && n < 30; j++) {
+          if (rows[j][2].toLowerCase().indexOf(q) === -1) continue;
+          n++;
+          (function (sid, num, name, text) {
+            var b = document.createElement('button');
+            b.className = 'r';
+            b.textContent = name + ' ' + num + ': ' + (text.length > 90 ? text.substring(0, 90) + '...' : text);
+            b.onclick = function () { paste(render(sid, num, num, el('mode').value, true)); msg(name + ' ' + num + ' inserted'); };
+            box.appendChild(b);
+          })(sid, rows[j][0], DATA.surah[i][1], rows[j][2]);
+        }
+      }
+      msg(n === 0 ? 'No match' : (n >= 30 ? 'First 30 matches' : n + ' matches'));
+    }, 250);
+  }
+  function build() {
+    var sel = el('surah');
+    DATA.surah.forEach(function (s) {
+      var o = document.createElement('option');
+      o.value = s[0]; o.textContent = s[0] + '. ' + s[1] + ' - ' + s[2] + ' (' + s[4] + ')';
+      sel.appendChild(o);
+    });
+    sel.onchange = onSurah;
+    el('ins').onclick = onInsert;
+    el('q').oninput = onSearch;
+    onSurah();
+  }
+  window.Asc.plugin.init = function () {
+    load().then(build).catch(function (e) { msg('Error: ' + e.message); console.log('QKP1 error', e); });
+    console.log('QKP1 init');
+  };
+  window.Asc.plugin.button = function () {};
+})(window);

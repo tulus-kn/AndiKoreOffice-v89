@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turath</title>
+<style>
+@font-face{font-family:AmiriAr;src:url(Amiri-Regular.ttf) format("truetype");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+:root{--bg:#ffffff;--fg:#1f2328;--mut:#6b7280;--bd:#d5d8dd;--dv:#e3e5e8;--hov:#eef0f3;--sel:#e1e5ea;--pri:#1f70e5;--prih:#3b82ee}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;padding:8px 10px;overflow:hidden;background:var(--bg);color:var(--fg);font:12px AmiriAr,system-ui,sans-serif}
+.top{flex:none;position:relative;z-index:20}
+.row{display:flex;gap:6px;margin-bottom:6px}
+.field{flex:1;min-width:0;height:24px;padding:1px 6px;font:12px AmiriAr,system-ui,sans-serif;color:var(--fg);background:var(--bg);border:.571429px solid var(--bd);border-radius:4px;outline:0}
+.field:focus{border-color:var(--pri)}
+.field::placeholder{color:var(--mut)}
+button{height:24px;padding:0 10px;font:12px AmiriAr,system-ui,sans-serif;color:var(--fg);background:var(--bg);border:.571429px solid var(--bd);border-radius:4px;cursor:pointer}
+button:active{background:var(--sel)}
+button.pri{color:var(--prit,#fff);background:var(--pri);border-color:var(--pri)}
+button.pri:active{background:var(--prih)}
+@media (hover:hover){button:hover{background:var(--hov)}button.pri:hover{background:var(--prih)}}
+.dd{position:relative;flex:1;min-width:0}
+.ddb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+.ddb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{flex:none;width:10px;height:10px;color:var(--mut)}
+.ddl{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:30;background:var(--bg);border:.571429px solid var(--bd);border-radius:12px;box-shadow:rgba(0,0,0,.176) 0 6px 12px 0;padding:5px 0;max-height:min(280px,50vh);overflow-y:auto;overscroll-behavior:contain;display:block;visibility:hidden;opacity:0;pointer-events:none;transform:scale(.8);transform-origin:top left;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.dd.open .ddl{visibility:visible;opacity:1;pointer-events:auto;transform:none;transition:opacity .2s ease,transform .2s ease,visibility 0s}
+.di{padding:5px 20px;font-size:12px;line-height:16px;cursor:pointer;color:var(--fg)}
+.di:active{background:var(--hov)}
+.di.sel{background:var(--sel)}
+.ar .di{direction:rtl;text-align:right;font-size:15px;line-height:22px}
+.ar .ddb span{direction:rtl;font-size:14px}
+#chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{height:20px;padding:0 8px;font-size:11px;animation:fin .2s ease both}
+#msg{flex:none;min-height:16px;margin:4px 0;font-size:11px;color:var(--mut)}
+#res{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.cd{display:block;margin:5px 0;padding:8px 9px;background:var(--bg);border:.571429px solid var(--dv);border-radius:4px;cursor:pointer}
+.cd.n{animation:fin .25s ease both}
+.cd:active{background:var(--hov)}
+.rb{display:block;font-weight:600;font-size:12px;color:var(--fg)}
+.rh{display:block;font-size:12px;color:var(--mut);direction:rtl;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;direction:rtl;text-align:right;font-size:16px;line-height:1.8}
+.acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.acts button{height:20px;padding:0 8px;font-size:11px}
+.gh{margin:10px 0 2px;padding:4px 8px;font-size:12px;font-weight:600;color:var(--fg);background:var(--hov);border-bottom:.571429px solid var(--dv);border-radius:4px}
+.mo{display:block;width:100%;margin:8px 0}
+mark{background:#ffe36b;color:#1f2328;border-radius:2px;padding:0 1px}
+#view{display:none;flex:1 1 auto;min-height:0;flex-direction:column}
+#view.on{display:flex;animation:fin .22s ease both}
+#vtop{flex:none;position:relative;z-index:20}
+#phead{flex:none;font-size:11px;color:var(--mut);margin:2px 0 6px}
+#vbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#ptxt{direction:rtl;text-align:right;font-size:18px;line-height:2;white-space:pre-wrap;padding:6px 2px;user-select:text;-webkit-user-select:text}
+.nav{flex:none;margin:8px 0 0}
+@keyframes fin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+</style>
+<script src="plugins.js"></script><script src="code.js"></script><script src="titleicon.js"></script>
+</head>
+<body>
+<div class="top" id="top">
+<div class="row"><input class="field" id="q" type="search" placeholder="Cari teks Arab, mis. الرسالة"><button type="button" class="pri" id="go">Cari</button></div>
+<div class="row"><div class="dd" id="ddv"></div></div>
+<div id="chips"></div>
+</div>
+<div id="msg"></div>
+<div id="res"></div>
+<div id="view">
+<div class="row" id="vtop"><button type="button" id="back">&larr; Hasil</button><div class="dd ar" id="ddt"></div></div>
+<div id="phead"></div>
+<div id="vbody"><div id="ptxt"></div></div>
+<div class="row nav"><button type="button" id="prev">&lsaquo;</button><button type="button" id="next">&rsaquo;</button><button type="button" class="pri" id="ins" style="flex:2">Sisipkan</button><button type="button" id="fn" style="flex:1">Footnote</button></div>
+</div>
+</body></html>

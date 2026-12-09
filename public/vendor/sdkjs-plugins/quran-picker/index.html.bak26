@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quran</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;padding:10px;font:14px system-ui,sans-serif}
+label{display:block;margin:8px 0 3px;font-size:12px;opacity:.75}
+select,input,button{width:100%;box-sizing:border-box;padding:8px;font-size:14px;border-radius:6px}
+.row{display:flex;gap:8px}
+.row>div{flex:1}
+#ins{margin-top:12px;padding:10px;font-weight:600}
+hr{margin:14px 0;border:0;border-top:1px solid rgba(128,128,128,.35)}
+#res button.r{display:block;text-align:left;margin:6px 0;padding:8px;font-size:13px}
+#msg{margin-top:8px;font-size:12px;min-height:16px;opacity:.8}
+</style>
+<script src="plugins.js"></script><script src="code.js"></script></head>
+<body>
+<label for="surah">Surah</label><select id="surah"></select>
+<div class="row"><div><label for="from">From</label><input id="from" type="number" min="1" value="1"></div><div><label for="to">To</label><input id="to" type="number" min="1" value="1"></div></div>
+<label for="mode">Insert</label><select id="mode"><option value="both">Arabic + translation</option><option value="arab">Arabic only</option><option value="trans">Translation only</option></select>
+<button id="ins">Insert</button>
+<hr>
+<label for="q">Search translation</label><input id="q" type="search" placeholder="e.g. hari pembalasan">
+<div id="res"></div>
+<div id="msg"></div>
+</body></html>

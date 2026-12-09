@@ -1,0 +1,264 @@
+import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react'
+import {
+  clearDirectoryHandle,
+  ensurePermission,
+  listOfficeFiles,
+  loadDirectoryHandle,
+  pickDirectory,
+  readFileBuffer,
+  supportsFileSystemAccess,
+  type WorkspaceFile
+} from './fs/workspace'
+import { useLocale } from './i18n'
+import { setPendingDoc } from './pendingDoc'
+
+type Ext = 'docx' | 'xlsx' | 'pptx' | 'pdf'
+
+const TYPES: { ext: Ext; label: string; sub: string; cls: string; badge: string }[] = [
+  { ext: 'docx', label: 'Document', sub: 'Write and format text', cls: 'word', badge: 'W' },
+  { ext: 'xlsx', label: 'Spreadsheet', sub: 'Tables and formulas', cls: 'cell', badge: 'X' },
+  { ext: 'pptx', label: 'Presentation', sub: 'Slides and decks', cls: 'slide', badge: 'P' },
+  { ext: 'pdf', label: 'PDF', sub: 'Blank PDF form', cls: 'pdf', badge: 'PDF' }
+]
+
+function kindOf(ft: string): string {
+  if (ft === 'xlsx' || ft === 'xls' || ft === 'ods') return 'cell'
+  if (ft === 'pptx' || ft === 'ppt' || ft === 'odp') return 'slide'
+  if (ft === 'pdf') return 'pdf'
+  return 'word'
+}
+
+function formatSize(bytes: number): string {
+  if (!bytes) return '0 B'
+  const units = ['B', 'KB', 'MB', 'GB']
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
+  return `${(bytes / 1024 ** i).toFixed(i ? 1 : 0)} ${units[i]}`
+}
+
+function greeting(): string {
+  const h = new Date().getHours()
+  if (h < 5) return 'Working late'
+  if (h < 12) return 'Good morning'
+  if (h < 18) return 'Good afternoon'
+  return 'Good evening'
+}
+
+export function HomePage(props: { navigate: (to: string) => void }) {
+  const { navigate } = props
+  const { t } = useLocale()
+  const fsOk = useMemo(() => supportsFileSystemAccess(), [])
+  const [dir, setDir] = useState<FileSystemDirectoryHandle | null>(null)
+  const [needAuth, setNeedAuth] = useState(false)
+  const [files, setFiles] = useState<WorkspaceFile[]>([])
+  const [status, setStatus] = useState('')
+  const [error, setError] = useState('')
+  const [dragOver, setDragOver] = useState(false)
+
+  const refreshList = useCallback(async (handle: FileSystemDirectoryHandle) => {
+    setFiles(await listOfficeFiles(handle))
+  }, [])
+
+  useEffect(() => {
+    if (!fsOk) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const saved = await loadDirectoryHandle()
+        if (!saved || cancelled) return
+        const perm = await saved.queryPermission({ mode: 'readwrite' })
+        if (perm === 'granted') {
+          setDir(saved)
+          setNeedAuth(false)
+          await refreshList(saved)
+        } else {
+          setDir(saved)
+          setNeedAuth(true)
+        }
+      } catch (e) {
+        console.warn(e)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [fsOk, refreshList])
+
+  function openNew(ext: Ext) {
+    setPendingDoc({
+      title: `${t('newDocTitle')}.${ext}`,
+      fileType: ext,
+      buffer: null,
+      ephemeral: true
+    })
+    navigate(`/editor?new=${ext}`)
+  }
+
+  async function openFile(file: File) {
+    const fileType = file.name.split('.').pop()?.toLowerCase() || 'docx'
+    const buffer = await file.arrayBuffer()
+    setPendingDoc({ title: file.name, fileType, buffer, ephemeral: true })
+    navigate(`/editor?open=${fileType}`)
+  }
+
+  async function openWorkspaceFile(file: WorkspaceFile) {
+    try {
+      const buffer = await readFileBuffer(file.handle)
+      setPendingDoc({ title: file.name, fileType: file.fileType, buffer, handle: file.handle })
+      navigate(`/editor?open=${file.fileType}`)
+    } catch (e) {
+      setError(`${t('openFailed')}${(e as Error)?.message || e}`)
+    }
+  }
+
+  async function onPickDir() {
+    setError('')
+    try {
+      const handle = await pickDirectory()
+      setDir(handle)
+      setNeedAuth(false)
+      await refreshList(handle)
+      setStatus(`Workspace: ${handle.name}`)
+    } catch (e) {
+      if ((e as DOMException)?.name === 'AbortError') return
+      setError(String((e as Error)?.message || e))
+    }
+  }
+
+  async function onReauth() {
+    if (!dir) return
+    const perm = await ensurePermission(dir, 'readwrite')
+    if (perm !== 'granted') {
+      setError(t('permDenied'))
+      return
+    }
+    setNeedAuth(false)
+    await refreshList(dir)
+  }
+
+  function onDrop(e: DragEvent) {
+    e.preventDefault()
+    setDragOver(false)
+    const f = e.dataTransfer.files?.[0]
+    if (f) void openFile(f)
+  }
+
+  return (
+    <div className="hp">
+      <div className="hp-in">
+        <section className="hp-hero">
+          <div className="hp-hero-text">
+            <h1>{greeting()}</h1>
+            <p>Create, open and edit Office files offline. Everything stays on your device.</p>
+          </div>
+          <div className="hp-hero-actions">
+            <button type="button" className="hp-btn solid" onClick={() => openNew('docx')}>
+              + New document
+            </button>
+            {fsOk && (
+              <button type="button" className="hp-btn glass" onClick={() => void onPickDir()}>
+                {dir ? 'Change folder' : 'Open folder'}
+              </button>
+            )}
+            {needAuth && (
+              <button type="button" className="hp-btn glass" onClick={() => void onReauth()}>
+                Re-authorize folder
+              </button>
+            )}
+          </div>
+        </section>
+
+        {error && <div className="banner warn">{error}</div>}
+        {status && <p className="hint-line">{status}</p>}
+
+        <section className="hp-sec">
+          <h2>Create new</h2>
+          <div className="hp-create">
+            {TYPES.map((x) => (
+              <button key={x.ext} type="button" className={`hp-card ${x.cls}`} onClick={() => openNew(x.ext)}>
+                <span className="hp-badge">{x.badge}</span>
+                <span>
+                  <b>{x.label}</b>
+                  <span className="s">{x.sub}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <label
+          className={`hp-drop${dragOver ? ' over' : ''}`}
+          onDragOver={(e) => {
+            e.preventDefault()
+            setDragOver(true)
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={onDrop}
+        >
+          <input
+            type="file"
+            hidden
+            accept=".docx,.xlsx,.pptx,.pdf,.doc,.xls,.ppt,.odt,.ods,.odp"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) void openFile(f)
+              e.target.value = ''
+            }}
+          />
+          <span className="hp-drop-icon">↑</span>
+          <span className="hp-drop-text">
+            <b>Open a file</b>
+            <span>Tap to browse, or drop it here. DOCX, DOC, XLSX, XLS, PPTX, PPT, PDF</span>
+          </span>
+        </label>
+
+        <section className="hp-sec">
+          <div className="hp-sec-head">
+            <h2>{dir ? `Files in ${dir.name}` : 'Recent files'}</h2>
+            <span className="hp-links">
+              {dir && (
+                <button type="button" className="linkish" onClick={() => void refreshList(dir)}>
+                  Refresh
+                </button>
+              )}
+              {dir && (
+                <button
+                  type="button"
+                  className="linkish mute"
+                  onClick={() => {
+                    void clearDirectoryHandle()
+                    setDir(null)
+                    setFiles([])
+                    setStatus('Workspace cleared')
+                  }}
+                >
+                  Clear workspace
+                </button>
+              )}
+            </span>
+          </div>
+          {!files.length ? (
+            <div className="hp-empty">
+              <div className="hp-empty-icon">▤</div>
+              <b>No files yet</b>
+              <span>Open a folder to see its Office files here.</span>
+            </div>
+          ) : (
+            <div className="hp-files">
+              {files.map((f) => (
+                <button key={f.name} type="button" className="hp-file" onClick={() => void openWorkspaceFile(f)}>
+                  <span className={`hp-ficon ${kindOf(f.fileType)}`}>{f.fileType.slice(0, 4).toUpperCase()}</span>
+                  <span className="hp-fmeta">
+                    <b>{f.name}</b>
+                    <span>
+                      {formatSize(f.size)} · {new Date(f.lastModified).toLocaleDateString()}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}

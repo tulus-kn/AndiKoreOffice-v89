@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>References</title>
+<style>
+/* REFP1 */
+:root{--bg:#fff;--fg:#1f2328;--mu:#6b7280;--bd:#d5d8dd;--ac:#3559d8}
+html.dk{--bg:#2c2c2c;--fg:#e6e6e6;--mu:#9a9a9a;--bd:#4a4a4a;--ac:#4a9eff}
+body{margin:0;padding:10px;background:var(--bg);color:var(--fg);font:13px/1.4 sans-serif}
+label{display:block;margin:8px 0 3px;color:var(--mu);font-size:12px}
+input{box-sizing:border-box;width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--fg);font:inherit}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--fg);font:inherit;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+#msg{margin-top:10px;color:var(--mu);min-height:1.4em}
+pre{white-space:pre-wrap;word-break:break-word;font:11px/1.4 monospace;margin:8px 0 0}
+</style>
+<script src="plugins.js"></script><script src="code.js"></script>
+</head>
+<body>
+<label id="l_a" for="a"></label><input id="a" autocomplete="off">
+<label id="l_t" for="t"></label><input id="t" autocomplete="off">
+<label id="l_y" for="y"></label><input id="y" inputmode="numeric" autocomplete="off">
+<label id="l_p" for="p"></label><input id="p" autocomplete="off">
+<div class="row"><button type="button" class="p" id="ins"></button></div>
+<div class="row"><button type="button" id="scan"></button><button type="button" id="ref"></button></div>
+<div id="msg"></div>
+<pre id="out"></pre>
+</body>
+</html>

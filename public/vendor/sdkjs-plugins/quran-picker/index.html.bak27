@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quran</title>
+<style>
+:root{--bg:#fff;--fg:#222;--mut:#6b6b6b;--bd:#cfd4d9;--acc:#1f7a5c;--tint:rgba(31,122,92,.12);--card:#fff;--hov:#eef3f1}
+:root.dk{--bg:#333;--fg:#e8e8e8;--mut:#a8a8a8;--bd:#555;--acc:#3fb88f;--tint:rgba(63,184,143,.18);--card:#2b2b2b;--hov:#3a3a3a}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif}
+label{display:block;margin:12px 0 4px;font-size:12px;color:var(--mut)}
+.field,.ddb{width:100%;padding:9px 10px;font-size:14px;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field:focus,.ddb:focus,.dd.open .ddb{border-color:var(--acc);box-shadow:0 0 0 3px var(--tint)}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.dd{position:relative}
+.ddb{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
+.ddb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{flex:none;transition:transform .22s ease;color:var(--mut)}
+.dd.open .chev{transform:rotate(180deg)}
+.ddl{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.22);overflow-y:auto;overscroll-behavior:contain;max-height:0;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:top;transition:max-height .24s ease,opacity .18s ease,transform .24s ease,visibility 0s linear .24s}
+.dd.open .ddl{max-height:270px;opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;border-left:3px solid transparent;transition:background .12s}
+.it:active,.it:hover{background:var(--hov)}
+.it.sel{background:var(--tint);border-left-color:var(--acc);font-weight:600}
+.it .ar{font-size:15px;color:var(--mut);direction:rtl;flex:none}
+.seg{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.seg button{flex:1;padding:9px 4px;font-size:13px;color:var(--fg);background:var(--card);border:0;border-right:1px solid var(--bd);cursor:pointer;transition:background .2s,color .2s}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--acc);color:#fff}
+#ins{width:100%;margin-top:14px;padding:11px;font-size:15px;font-weight:600;color:#fff;background:var(--acc);border:0;border-radius:8px;cursor:pointer;transition:transform .1s,opacity .15s}
+#ins:active{transform:scale(.98);opacity:.9}
+hr{margin:16px 0 4px;border:0;border-top:1px solid var(--bd)}
+#res button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 10px;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;cursor:pointer;animation:fin .2s ease both}
+@keyframes fin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#msg{margin-top:10px;font-size:12px;min-height:16px;color:var(--mut);transition:opacity .2s}
+</style>
+<script src="plugins.js"></script><script src="code.js"></script></head>
+<body>
+<label>Surah</label>
+<div class="dd" id="dd">
+  <button type="button" class="ddb" id="ddb" aria-haspopup="listbox" aria-expanded="false"><span id="ddt"></span><svg class="chev" viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="ddl" id="ddl" role="listbox"></div>
+</div>
+<div class="row"><div><label for="from">From</label><input class="field" id="from" type="number" inputmode="numeric" min="1" value="1"></div><div><label for="to">To</label><input class="field" id="to" type="number" inputmode="numeric" min="1" value="1"></div></div>
+<label>Insert</label>
+<div class="seg" id="seg"><button type="button" data-m="both" class="on">Both</button><button type="button" data-m="arab">Arabic</button><button type="button" data-m="trans">Translation</button></div>
+<button type="button" id="ins">Insert</button>
+<hr>
+<label for="q">Search translation</label><input class="field" id="q" type="search" placeholder="e.g. hari pembalasan">
+<div id="res"></div>
+<div id="msg"></div>
+</body></html>
