@@ -1,0 +1,57 @@
+name: Build Andi Kore Office v90 Beta
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate required signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.AK_V89_KEYSTORE_B64 }}
+          KEY_ALIAS: ${{ secrets.AK_V89_KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.AK_V89_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.AK_V89_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64"
+          test -n "$KEY_ALIAS"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_PASSWORD"
+
+      - name: Locate Android build tools
+        run: |
+          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          test -x "$build_tools/zipalign"
+          test -x "$build_tools/apksigner"
+          echo "$build_tools" >> "$GITHUB_PATH"
+
+      - name: Restore release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.AK_V89_KEYSTORE_B64 }}
+        run: printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/andikore-v89.jks"
+
+      - name: Build signed v90 Beta
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/andikore-v89.jks
+          KEY_ALIAS: ${{ secrets.AK_V89_KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.AK_V89_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.AK_V89_KEY_PASSWORD }}
+        run: bash tools/build-v90-overlay.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Andi-Kore-Office-v90-Beta
+          path: |
+            dist/Andi-Kore-Office-v90-Beta.apk
+            dist/Andi-Kore-Office-v90-Beta.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
