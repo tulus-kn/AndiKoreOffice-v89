@@ -680,7 +680,7 @@
 
       '<p style="margin:0 0 6px"><b>Kelebihan</b></p>' +
       '<ul style="margin:0 0 12px;padding-left:18px">' +
-      '<li><b>AI membaca tanpa memblok</b> — kalau tidak ada teks yang diblok, AI membaca seluruh isi lembar kerja (maks 6.000 karakter) dan menyebut sumber konteksnya.</li>' +
+      '<li><b>AI membaca tanpa memblok</b> — kalau tidak ada teks yang diblok, AI membaca isi lembar kerja hingga 48.000 karakter dan menyebut sumber konteksnya.</li>' +
       '<li><b>AI menulis langsung</b> — di Docs dan Sheets, perintah "tulis…/buat…/rapikan…" langsung mengubah lembar kerja; teks yang diblok diganti, bukan ditambah.</li>' +
       '<li><b>Percakapan berlanjut</b> — pertanyaan berikutnya masih ingat jawaban sebelumnya; tombol <b>Baru</b> menghapus riwayat.</li>' +
       '<li><b>7 penyedia AI</b> — Gemini, Groq, OpenAI, DeepSeek, OpenRouter, Claude. Kunci disimpan di perangkat, tidak dikirim ke server lain.</li>' +
@@ -695,11 +695,11 @@
 
       '<p style="margin:0 0 6px"><b>Batasan yang perlu diketahui</b></p>' +
       '<ul style="margin:0 0 12px;padding-left:18px">' +
-      '<li><b>Slides dan PDF: AI hanya membaca</b> — AI menjawab dan merangkum, tetapi tidak menulis ke dalam slide. Untuk membuat slide berisi teks, pakai <b>Buat Slide</b> (menghasilkan .pptx baru).</li>' +
+      '<li><b>Slides dan PDF</b> — AI dapat menulis ke kotak teks atau Catatan Pembicara pada slide. PDF tetap dibaca dan dirangkum; hasil perubahan dapat diekspor sebagai berkas baru.</li>' +
       '<li><b>AI butuh internet dan kunci sendiri</b> — aplikasi tidak menyediakan kunci. Biaya, kuota, dan pemblokiran model berasal dari penyedia, bukan dari aplikasi.</li>' +
       '<li><b>Gambar hanya OpenAI dan Gemini</b> — Groq, DeepSeek, OpenRouter, Claude tidak bisa membuat gambar. OpenAI butuh saldo/billing aktif.</li>' +
       '<li><b>Tidak ada mesin VBA di Android</b> — makro di sini adalah operasi yang ditulis ulang agar bekerja di HP, bukan VBA asli. VBA penuh hanya jalan di Excel (Windows).</li>' +
-      '<li><b>Bacaan AI dibatasi 6.000 karakter</b> — dokumen sangat panjang dipotong; bagian yang terlewat tidak dibaca.</li>' +
+      '<li><b>Bacaan AI hingga 48.000 karakter</b> — dokumen yang lebih panjang dibaca dalam bagian yang lebih besar; batas akhir tetap bergantung pada model AI yang digunakan.</li>' +
       '<li><b>Format rumit bisa berubah</b> — AI menulis teks, bukan tata letak. Tabel, kolom, dan gaya khusus bisa kehilangan bentuk aslinya.</li>' +
       '<li><b>Tidak ada sinkronisasi awan</b> — berkas hanya di perangkat; tidak ada kolaborasi atau cadangan otomatis.</li>' +
       '<li><b>Dipasang manual (sideload)</b> — tidak lewat Play Store, jadi Android bisa menampilkan peringatan saat memasang pembaruan. Tanda tangan aplikasi tetap konsisten.</li>' +
