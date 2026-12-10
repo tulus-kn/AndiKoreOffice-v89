@@ -366,12 +366,12 @@
       var frame = document.querySelector('.doc-frame');
       if (frame && frame.contentWindow && frame.contentWindow.getSelection) {
         var s2 = frame.contentWindow.getSelection().toString();
-        if (s2 && s2.trim()) return s2.slice(0, 4000);
+        if (s2 && s2.trim()) return s2.slice(0, MAX_AI_CONTEXT);
       }
     } catch (e) {}
     try {
       var s = window.getSelection && window.getSelection();
-      return s ? String(s.toString()).slice(0, 4000) : '';
+      return s ? String(s.toString()).slice(0, MAX_AI_CONTEXT) : '';
     } catch (e) { return ''; }
   }
 
@@ -385,13 +385,18 @@
         var vals = rng && rng.getValues && rng.getValues();
         if (vals && vals.length) {
           var baris = [];
-          for (var r = 0; r < vals.length && baris.length < 200; r++) {
+          var totalChars = 0;
+          for (var r = 0; r < vals.length && totalChars < MAX_AI_CONTEXT; r++) {
             var cells = [];
-            for (var c = 0; c < (vals[r] || []).length && c < 20; c++) {
+            for (var c = 0; c < (vals[r] || []).length; c++) {
               var v = vals[r][c];
               cells.push(v == null ? '' : String(v));
             }
-            if (cells.join('').trim()) baris.push(cells.join(' | '));
+            if (cells.join('').trim()) {
+              var line = cells.join(' | ');
+              baris.push(line);
+              totalChars += line.length + 1;
+            }
           }
           return baris.join('\n').slice(0, MAX_AI_CONTEXT);
         }
