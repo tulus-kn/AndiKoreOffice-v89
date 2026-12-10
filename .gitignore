@@ -13,3 +13,6 @@
 work/
 out/
 *.apk.idsig
+dist/
+*.jks
+*.keystore
