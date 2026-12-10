@@ -45,6 +45,7 @@
   var isDocs = /\/docs\//.test(location.pathname);
   var isSlides = /\/slides\//.test(location.pathname);
   var isSheets = /\/sheets\//.test(location.pathname);
+  var MAX_AI_CONTEXT = 48000;
   if (!isDocs && !isSlides && !isSheets) return;
 
   function getKey() {
@@ -392,7 +393,7 @@
             }
             if (cells.join('').trim()) baris.push(cells.join(' | '));
           }
-          return baris.join('\n').slice(0, 6000);
+          return baris.join('\n').slice(0, MAX_AI_CONTEXT);
         }
       }
     } catch (e) {}
@@ -400,12 +401,12 @@
       var frame = document.querySelector('.doc-frame');
       if (frame && frame.contentDocument && frame.contentDocument.body) {
         var t = String(frame.contentDocument.body.innerText || '').trim();
-        if (t) return t.slice(0, 6000);
+        if (t) return t.slice(0, MAX_AI_CONTEXT);
       }
     } catch (e) {}
     try {
       var t2 = String(document.body ? document.body.innerText || '' : '').trim();
-      return t2.slice(0, 6000);
+      return t2.slice(0, MAX_AI_CONTEXT);
     } catch (e) { return ''; }
   }
 
@@ -460,7 +461,7 @@
     var sel = selectionText();
     hint.textContent = sel
       ? 'Konteks: teks yang kamu pilih (' + sel.length + ' karakter).'
-      : 'Tanpa memblok, AI membaca seluruh isi lembar kerja (maks 6.000 karakter).';
+      : 'Tanpa memblok, AI membaca isi lembar kerja hingga 48.000 karakter.';
 
     var ta = document.createElement('textarea');
     ta.placeholder = 'Tanya apa saja, atau perintah: "kerjakan: buat ringkasan 3 poin"';
@@ -609,7 +610,6 @@
 
     function cariApiSlide() {
       var cands = [window.slidesApi, window.__genofficeSlidesAdapter, window.__univerAPI];
-      for (var i = 0; i < cands.length; i++) if (cands[i]) cands.push(cands[i]);
       try {
         for (var k in window) {
           var o = window[k];
@@ -767,7 +767,7 @@
     }
 
     function insertAtCursor(text) {
-      if (isSlides) { return { ok: false, where: 'readonly' }; }
+      if (isSlides) return insertIntoSides(text);
       if (isSheets) {
         try {
           var api = window.__univerAPI;
@@ -852,7 +852,7 @@
                 var r = hasilIns(v);
                 if (r.ok && r.where === 'notes') return 'AI sudah menjawab, tetapi slide menolak kotak teks baru \u2014 jadi teksnya ditulis ke CATATAN PEMBICARA slide ini (tetap tersimpan di .pptx).\n\n' + ans;
                 if (r.ok) return 'Selesai \u2014 hasil sudah ditulis di lembar kerja.\n\n' + ans;
-                if (r.where === 'readonly') return 'Di Slides, AI hanya membaca dan menjawab \u2014 tidak menulis ke slide (sesuai pilihanmu). Salin jawaban ini dengan tombol Salin bila perlu ditempel manual.\n\n' + ans;
+                if (r.where === 'readonly') return 'AI sudah menjawab, tetapi editor slide belum menerima perubahan. Aktifkan kotak teks lalu ulangi perintah.\n\n' + ans;
                 return 'AI sudah menjawab, tetapi tidak bisa menulis karena kursor tidak aktif. Klik area teks dokumen lalu ulangi.\n\n' + ans;
               });
             });
@@ -1022,7 +1022,7 @@
           var r = hasilIns(v);
           if (r.ok && r.where === 'notes') out.textContent += '\n\n\u2014 ditulis ke Catatan Pembicara slide ini (bukan di atas slide) \u2014';
           else if (r.ok) out.textContent += '\n\n\u2014 disisipkan di lembar kerja \u2014';
-          else if (r.where === 'readonly') out.textContent += '\n\n(Di Slides, AI hanya membaca dan menjawab.)';
+          else if (r.where === 'readonly') out.textContent += '\n\n(Editor slide belum menerima perubahan. Aktifkan kotak teks lalu coba lagi.)';
           else out.textContent += '\n\n(Kursor tidak aktif di editor \u2014 klik area teks dokumen lalu coba lagi.)';
         });
       });
