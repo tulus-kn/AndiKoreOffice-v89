@@ -30,6 +30,7 @@ cp "$base_apk" "$work_dir/unsigned.apk"
   zip -q -u "$work_dir/unsigned.apk" \
     assets/public/shim/ai-anywhere.js \
     assets/public/shim/android-shim.js \
+    assets/public/shim/ak-tools.js \
     assets/public/shim/guard.js \
     assets/public/ak-theme.js
 )
