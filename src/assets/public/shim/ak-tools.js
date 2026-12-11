@@ -130,6 +130,18 @@
 
   function doExport() {
     var title = (document.querySelector('.tab-title, .doc-tab-name, .ak-doc-title') || {}).textContent || 'Dokumen';
+    if (!isSheets && /\/docs\//.test(location.pathname) && typeof window.__exportPdf === 'function') {
+      var docStamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      var docPath = 'Andi Kore Office/AndiKore-' + docStamp + '.pdf';
+      toast('Menyiapkan PDF dengan tata letak asli\u2026');
+      Promise.resolve(window.__exportPdf(docPath)).then(function (ok) {
+        if (!ok) throw new Error('Ekspor dibatalkan atau halaman belum siap');
+        toast('PDF disimpan: Documents/' + docPath + ' \u2014 dokumen tetap terbuka di tab ini.');
+      }).catch(function (e) {
+        toast('Gagal membuat PDF: ' + (e && e.message ? e.message : e), true);
+      });
+      return;
+    }
     var text = isSheets ? sheetText() : docText();
     if (!text.trim()) { toast('Tidak ada teks untuk diekspor. Buka berkas dan tunggu sampai tampil.', true); return; }
     toast('Membuat PDF\u2026');
