@@ -253,15 +253,6 @@
     return b;
   }
 
-  function makePdfFab() {
-    var b = el('button', 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:2147482998;height:46px;padding:0 20px;border-radius:23px;border:0;background:#152a5a;color:#fff;font:800 13px/1 -apple-system,Roboto,sans-serif;box-shadow:0 6px 18px rgba(9,18,40,.28)', 'PDF');
-    b.id = 'ak-tools-fab';
-    b.type = 'button';
-    b.title = 'Ekspor PDF (pengganti cetak)';
-    b.addEventListener('click', doExport);
-    document.body.appendChild(b);
-  }
-
   /* jangan menutupi kotak catatan/komentar: naikkan tombol bila bertabrakan */
   function keepClear() {
     var teks = [];
@@ -280,7 +271,6 @@
       }
     }
     var daftar = [
-      { el: document.getElementById('ak-tools-fab'), base: 96 },
       { el: document.getElementById('ak-rumus-fab'), base: 208 },
       { el: document.querySelector('.zen-ai-fab'), base: 96 }
     ];
@@ -298,11 +288,11 @@
 
   function boot() {
     var lama = document.getElementById('ak-tools-fab');
-    if (lama && lama.style.left !== '50%') lama.remove();
-    if (document.getElementById('ak-tools-fab')) return;
+    if (lama) lama.remove();
     if (!(isDoc || isSheets)) return;
-    makePdfFab();
-    if (isSheets) makeFab('ak-rumus-fab', 208, '\u0192x', 'Bantuan Rumus', openFormulaPanel);
+    if (isSheets && !document.getElementById('ak-rumus-fab')) {
+      makeFab('ak-rumus-fab', 208, '\u0192x', 'Bantuan Rumus', openFormulaPanel);
+    }
   }
 
   window.__akExportPdf = doExport;
